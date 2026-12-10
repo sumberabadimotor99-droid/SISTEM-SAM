@@ -4,6 +4,26 @@ window.HUB = {
   username: "admin sam",
   // SHA-256 dari "username:password". Ganti lewat halaman ganti-password.html
   hash: "37944f32022de8ddb73e65b8ec0f8d8cec9db8258ec21c9010ca8cd5cdd1822e",
+  // Konfigurasi web Firebase kedua situs (nilai ini memang publik, sama seperti di situsnya).
+  // Hub hanya MEMBACA data; tidak menulis/mengubah apa pun.
+  firebase: {
+    pesanan: {
+      "apiKey": "AIzaSyAP3oxQRkEUGr0YGUyjdMzhOUC530_SEH8",
+      "authDomain": "harga-grosir.firebaseapp.com",
+      "projectId": "harga-grosir",
+      "storageBucket": "harga-grosir.firebasestorage.app",
+      "messagingSenderId": "783289784214",
+      "appId": "1:783289784214:web:9c10971e6b24bbfd152fb7"
+    },
+    member: {
+      "apiKey": "AIzaSyCq_y7P6-VHDJoY3nfQIiJpA9GJBRaVeYc",
+      "authDomain": "promo-member-sam-c43fa.firebaseapp.com",
+      "projectId": "promo-member-sam-c43fa",
+      "storageBucket": "promo-member-sam-c43fa.firebasestorage.app",
+      "messagingSenderId": "571054543236",
+      "appId": "1:571054543236:web:0f8459a0aeb3bf43d68dd1"
+    }
+  },
   modules: [
     { grup: "Bengkel", id: "pesanan", nama: "Pesanan", ikon: "🛒", url: "https://harga-grosir.web.app/admin",
       ket: "Pantau pesanan harga grosir" },

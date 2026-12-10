@@ -10,7 +10,8 @@ function build(){
   let g="";H.modules.forEach(m=>{if(m.grup&&m.grup!==g){g=m.grup;const l=document.createElement("div");l.className="grp";l.textContent=g;$("nav").appendChild(l)}
     const b=document.createElement("button");b.dataset.id=m.id;b.innerHTML=`<span>${m.ikon}</span>${m.nama}`;b.onclick=()=>open(m.id);$("nav").appendChild(b)});
   const home=document.createElement("button");home.dataset.id="home";home.innerHTML="<span>🏠</span>Beranda";home.onclick=()=>open("home");$("nav").prepend(home);
-  $("home").innerHTML='<h2>Halo, Admin 👋</h2><p>Pilih yang mau dipantau hari ini.</p><div class="grid">'+H.modules.map(m=>`<button class="tile" data-go="${m.id}"><em>${m.grup||""}</em><span class="ic">${m.ikon}</span><b>${m.nama}</b><small>${m.ket}</small></button>`).join("")+"</div>";
+  $("home").innerHTML='<h2>Halo, Admin 👋</h2><p>Pilih yang mau dipantau hari ini.</p><div class="stats" id="stats"></div><div class="grid">'+H.modules.map(m=>`<button class="tile" data-go="${m.id}"><em>${m.grup||""}</em><span class="ic">${m.ikon}</span><b>${m.nama}</b><small>${m.ket}</small></button>`).join("")+"</div>";
+  document.dispatchEvent(new Event("hubhome"));
   $("home").onclick=e=>{const t=e.target.closest("[data-go]");if(t)open(t.dataset.go)};
   open(location.hash.slice(1)||"home")}
 function open(id){
