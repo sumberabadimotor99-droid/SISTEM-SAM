@@ -50,3 +50,36 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 .hid{display:none!important}
 nav{min-width:0}aside .out{flex-shrink:0}
 @media(max-width:720px){.note{display:none}aside .brand{flex-shrink:0}}
+/* ===== rapikan ===== */
+:root{--sh:0 1px 2px #0000000d,0 4px 14px #00000010}
+body{-webkit-font-smoothing:antialiased}
+aside{width:240px}
+aside .brand{padding:18px 16px;border-bottom:3px solid var(--red)}
+nav .grp{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#7c828a;padding:14px 12px 6px}
+nav button{font-size:15px;padding:12px;border-radius:12px;transition:background .15s}
+nav button span{font-size:19px;width:24px;text-align:center}
+.bar{min-height:56px;box-shadow:var(--sh);position:relative;z-index:2}
+.bar b{font-size:17px}
+.bar a:hover,.bar button:hover{border-color:var(--red);color:var(--red)}
+.note{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.note button{background:none;border:0;color:var(--mut);padding:2px 6px}
+.home{padding:32px;max-width:1000px}
+.home h2{font-size:26px}
+.tile{position:relative;padding:20px;box-shadow:var(--sh);min-height:150px}
+.tile em{font-style:normal;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);font-weight:700}
+.tile:hover{border-color:var(--red)}
+.ld{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:#fff;color:var(--mut);z-index:1}
+.ld i{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(max-width:720px){
+  #app{flex-direction:column-reverse}
+  aside{width:100%;border-top:1px solid #333}
+  aside .brand,.grp{display:none}
+  nav{display:flex;flex:1;justify-content:space-around;gap:2px;padding:4px}
+  nav button{flex-direction:column;gap:2px;font-size:11px;padding:7px 4px;text-align:center;flex:1;min-width:0;white-space:normal}
+  nav button span{font-size:20px}
+  aside .out{display:none}
+  .bar{padding:8px 10px}.bar span{display:none}
+  .home{padding:18px}
+}
+#out2{display:none}@media(max-width:720px){#out2{display:inline-block}}
