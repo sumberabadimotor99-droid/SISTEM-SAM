@@ -9,8 +9,8 @@ window.HUB = {
       ket: "Pantau pesanan harga grosir" },
     { id: "member", nama: "Member & Chat", ikon: "👥", url: "https://sumberabadimotor99-droid.github.io/PROMO-MEMBER/",
       ket: "Member yang sudah daftar + kirim chat WhatsApp" },
-    { id: "jadwal", nama: "Jadwal", ikon: "📅", url: "https://ruang-emas-jadwal-zoom-2026.tinaleontin1627.chatgpt.site/admin?bulan=2026-12",
-      ket: "Jadwal pembicara / pendaftaran" }
+    { id: "jadwal", nama: "Public Gold", ikon: "🪙", url: "https://ruang-emas-jadwal-zoom-2026.tinaleontin1627.chatgpt.site/admin?bulan=2026-12",
+      ket: "Jadwal pembicara komunitas" }
     // Tambah situs baru: salin satu baris { id, nama, ikon, url, ket } di atas
   ]
 };
