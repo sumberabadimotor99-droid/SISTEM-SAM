@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Sumber Abadi</title>
+<link rel="icon" href="assets/logo.webp"><link rel="stylesheet" href="style.css"></head>
+<body>
+<section id="login">
+  <form class="card" id="f" autocomplete="on">
+    <img src="assets/logo.webp" alt="Sumber Abadi">
+    <h1>Login Admin</h1><p>Satu pintu untuk semua pantauan</p>
+    <label>Username<input id="u" autocomplete="username" required></label>
+    <label>Password<input id="p" type="password" autocomplete="current-password" required></label>
+    <button class="btn">Masuk</button><div class="err" id="e"></div>
+  </form>
+</section>
+<div id="app" class="hid">
+  <aside>
+    <div class="brand"><img src="assets/logo.webp" alt=""></div>
+    <nav id="nav"></nav>
+    <button class="out" id="out">Keluar</button>
+  </aside>
+  <main>
+    <div class="bar"><b id="t"></b><span id="k"></span><button id="rl">↻ Muat ulang</button><a id="ext" target="_blank" rel="noopener">Buka tab baru ↗</a></div>
+    <div class="note">Jika di dalam panel diminta login lagi, cukup sekali — browser akan mengingatnya. Jika panel kosong, pakai “Buka tab baru”.</div>
+    <div class="frames" id="fr"></div>
+  </main>
+</div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body></html>
