@@ -1,9 +1,9 @@
 // ===== PENGATURAN HUB ADMIN SUMBER ABADI =====
 // Link situs lama TIDAK berubah. Hub ini hanya membukanya di dalam satu halaman.
 window.HUB = {
-  username: "sam",
+  username: "admin sam",
   // SHA-256 dari "username:password". Ganti lewat halaman ganti-password.html
-  hash: "3c353c9bd420ac5d17891029d4f4a79210195c4c3afa0317931eb4059017ab85",
+  hash: "37944f32022de8ddb73e65b8ec0f8d8cec9db8258ec21c9010ca8cd5cdd1822e",
   modules: [
     { grup: "Bengkel", id: "pesanan", nama: "Pesanan", ikon: "🛒", url: "https://harga-grosir.web.app/admin",
       ket: "Pantau pesanan harga grosir" },
