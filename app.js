@@ -8,8 +8,14 @@ $("f").onsubmit=async e=>{e.preventDefault();
 $("out").onclick=()=>{sessionStorage.removeItem(KEY);$("fr").innerHTML="";$("nav").innerHTML="";show(false)};
 function build(){
   H.modules.forEach(m=>{const b=document.createElement("button");b.dataset.id=m.id;b.innerHTML=`<span>${m.ikon}</span>${m.nama}`;b.onclick=()=>open(m.id);$("nav").appendChild(b)});
-  open(location.hash.slice(1)||H.modules[0].id)}
+  const home=document.createElement("button");home.dataset.id="home";home.innerHTML="<span>🏠</span>Beranda";home.onclick=()=>open("home");$("nav").prepend(home);
+  $("home").innerHTML='<h2>Halo, Admin 👋</h2><p>Pilih yang mau dipantau hari ini.</p><div class="grid">'+H.modules.map(m=>`<button class="tile" data-go="${m.id}"><span class="ic">${m.ikon}</span><b>${m.nama}</b><small>${m.ket}</small></button>`).join("")+"</div>";
+  $("home").onclick=e=>{const t=e.target.closest("[data-go]");if(t)open(t.dataset.go)};
+  open(location.hash.slice(1)||"home")}
 function open(id){
+  if(id==="home"){[...$("nav").children].forEach(b=>b.classList.toggle("on",b.dataset.id==="home"));[...$("fr").children].forEach(f=>f.classList.add("hid"));
+    $("t").textContent="Beranda";$("k").textContent="Semua pantauan Sumber Abadi";$("ext").classList.add("hid");$("rl").classList.add("hid");$("home").classList.remove("hid");history.replaceState(null,"","#home");return}
+  $("home").classList.add("hid");$("ext").classList.remove("hid");$("rl").classList.remove("hid");
   const m=H.modules.find(x=>x.id===id)||H.modules[0];
   [...$("nav").children].forEach(b=>b.classList.toggle("on",b.dataset.id===m.id));
   $("t").textContent=m.nama;$("k").textContent=m.ket;$("ext").href=m.url;$("rl").onclick=()=>{const f=$("fr_"+m.id);if(f)f.src=m.url};

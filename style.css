@@ -40,3 +40,13 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
   nav button{width:auto;white-space:nowrap;margin:0;padding:9px 12px}
   aside .out{margin:6px}
 }
+
+.home{position:absolute;inset:0;overflow:auto;padding:28px}
+.home h2{margin:0 0 4px;font-size:24px}.home p{color:var(--mut);margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:#fff;border:1px solid var(--line);border-left:5px solid var(--red);border-radius:14px;padding:18px;transition:.15s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 8px 20px #0001}
+.tile .ic{font-size:30px}.tile b{font-size:17px}.tile small{color:var(--mut);font-size:13px}
+.hid{display:none!important}
+nav{min-width:0}aside .out{flex-shrink:0}
+@media(max-width:720px){.note{display:none}aside .brand{flex-shrink:0}}
