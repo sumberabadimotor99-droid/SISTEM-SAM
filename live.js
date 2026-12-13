@@ -41,6 +41,13 @@ const SERVICES = {
 
 const opened = new Set();
 function render() {
+  const bl = $("bell");
+  if (bl) { const n = state.pesanan.st === "ok" ? state.pesanan.baru : 0; bl.querySelector("i").textContent = n || ""; bl.setAttribute("aria-label", n ? n + " pesanan baru" : "Pesanan"); }
+  const at = $("attn");
+  if (at) { const s = state.pesanan;
+    at.innerHTML = s.st !== "ok" ? "" : s.baru
+      ? `<div class="attn"><h3>Perlu perhatian</h3><button class="row" data-go="pesanan"><span>Pesanan belum diproses</span><i></i><b>${s.baru}</b></button></div>`
+      : `<div class="attn ok"><h3>Perlu perhatian</h3><p>Semua beres. Tidak ada pesanan baru.</p></div>`; }
   const el = $("stats"); if (!el) return;
   if (el.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return; // jangan hapus ketikan
   el.innerHTML = Object.entries(SERVICES).map(([id, sv]) => {
@@ -49,7 +56,7 @@ function render() {
       + `<button class="stat-x" data-out="${id}" title="Putuskan ${sv.label}">Putuskan ${sv.label}</button>`;
     if (s.st === "err") return `<div class="stat off"><small>${sv.label}</small><span>${esc(s.msg)}</span><button data-out="${id}">Keluar</button></div>`;
     if (s.st === "init") return `<div class="stat off"><small>${sv.label}</small><span>Memuat…</span></div>`;
-    return `<details class="stat off cn" data-d="${id}" ${(opened.has(id) || s.msg) ? "open" : ""}><summary><span>🔌 ${sv.label}</span><u>Hubungkan</u></summary>
+    return `<details class="stat off cn" data-d="${id}" ${(opened.has(id) || s.msg) ? "open" : ""}><summary><span>${sv.label}</span><u>Hubungkan</u></summary>
       <form data-cn="${id}"><span>${sv.hint}</span><input type="email" placeholder="Email" autocomplete="off" required><input type="password" placeholder="Password / PIN" autocomplete="off" required>
       <button>Hubungkan</button><em>${esc(s.msg || "")}</em></form></details>`;
   }).join("");
