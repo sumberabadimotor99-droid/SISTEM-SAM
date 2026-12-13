@@ -105,6 +105,38 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 .ld i{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 
+
+/* ===== panel buatan hub (Spin Giveaway) ===== */
+.panel{position:absolute;inset:0;overflow:auto;padding:26px 30px}
+.spin{display:grid;grid-template-columns:minmax(300px,520px) minmax(260px,1fr);gap:30px;align-items:start;max-width:1100px}
+.spin-stage{display:flex;flex-direction:column;align-items:center;gap:14px}
+.spin-stage:fullscreen{background:var(--bg);justify-content:center;padding:20px}
+.wheel-wrap{position:relative;width:100%;max-width:460px;aspect-ratio:1}
+.wheel-wrap canvas{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 0 0 6px var(--ink),0 8px 0 6px var(--line);will-change:transform}
+.ptr{position:absolute;left:50%;top:-14px;margin-left:-15px;z-index:2;width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:30px solid var(--red);filter:drop-shadow(0 2px 0 var(--ink))}
+#go{max-width:300px;font-size:18px;margin-top:6px;min-height:52px}
+#go:disabled{background:var(--dot);cursor:default}
+.result{width:100%;max-width:460px;text-align:center;background:var(--paper);border:1px solid var(--line);border-top:5px double var(--red);padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.result small{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--red-d);font-weight:700}
+.result b{font-size:30px;line-height:1.15;overflow-wrap:anywhere}
+.result span{color:var(--mut);font-size:15px}
+.spin-side label{font-size:14px;font-weight:700;margin-top:14px}
+.spin-side label small{font-weight:400;color:var(--mut)}
+.spin-side textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:2px;font:inherit;resize:vertical;background:var(--paper);color:var(--ink)}
+.spin-side textarea:focus{outline:3px solid var(--ink);outline-offset:1px;border-color:var(--ink)}
+.seg{border:1px solid var(--line);padding:6px 12px 10px;margin:0;display:flex;gap:18px;flex-wrap:wrap;background:var(--paper)}
+.seg legend{font-size:13px;font-weight:700;padding:0 6px}
+.seg label,.chk{display:flex;align-items:center;gap:8px;margin:0;font-weight:500;min-height:44px}
+.chk{margin-top:6px!important}
+.seg input,.chk input{width:20px;height:20px;min-height:0;accent-color:var(--red)}
+.spin-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.spin-act button{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:2px;background:var(--paper)}
+.spin-act button:hover{border-color:var(--red);color:var(--red-d)}
+.log{margin:0;padding-left:26px;font-size:15px;display:flex;flex-direction:column;gap:6px}
+.log li::marker{font-family:var(--f-mono);font-weight:700;color:var(--red-d)}
+@media(max-width:860px){.spin{grid-template-columns:1fr}.panel{padding:18px 16px}}
+@media(prefers-reduced-motion:reduce){.wheel-wrap canvas{transition:none!important}}
+
 /* ===== HP: menu di bawah ===== */
 @media(max-width:720px){
   #app{flex-direction:column-reverse}

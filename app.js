@@ -3,7 +3,7 @@ const ICONS={
   home:'<path d="M3 11l9-8 9 8v10H3z"/>',
   pesanan:'<path d="M3 4h3l2 12h11l2-8H7"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>',
   member:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6"/><path d="M17 5a3.5 3.5 0 010 7M19 14c2 1 3 3 3 6"/>',
-  iseller:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/>'
+  spin:'<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4M12 12H3"/>'
 };
 const ic=(id,fb)=>ICONS[id]?`<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${ICONS[id]}</svg>`:`<span class="ic">${fb||""}</span>`;
 const EXT='<svg class="x" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>';
@@ -23,10 +23,17 @@ function build(){
   $("home").onclick=e=>{const t=e.target.closest("[data-go]");if(t)open(t.dataset.go)};
   const h0=location.hash.slice(1);open(H.modules.some(x=>x.id===h0&&!x.tab)?h0:"home")}
 function open(id){
+  $("note").style.display=(id==="home"||(H.modules.find(x=>x.id===id)||{}).panel)?"none":""; // catatan iframe tidak relevan di Beranda dan panel
   if(id==="home"){[...$("nav").querySelectorAll("button")].forEach(b=>b.classList.toggle("on",b.dataset.id==="home"));[...$("fr").children].forEach(f=>f.classList.add("hid"));
     $("t").textContent="Beranda";$("k").textContent="Semua pantauan Sumber Abadi";$("ext").classList.add("hid");$("rl").classList.add("hid");$("ld").classList.add("hid");$("home").classList.remove("hid");history.replaceState(null,"","#home");return}
   $("home").classList.add("hid");$("ext").classList.remove("hid");$("rl").classList.remove("hid");
   const m=H.modules.find(x=>x.id===id)||H.modules[0];
+  if(m.panel){
+    [...$("nav").querySelectorAll("button")].forEach(b=>b.classList.toggle("on",b.dataset.id===m.id));
+    [...$("fr").children].forEach(f=>f.classList.add("hid"));
+    $("t").textContent=m.nama;$("k").textContent=m.ket;$("ext").classList.add("hid");$("rl").classList.add("hid");$("ld").classList.add("hid");
+    $("panel-"+m.id).classList.remove("hid");history.replaceState(null,"","#"+m.id);
+    document.dispatchEvent(new CustomEvent("panelopen",{detail:m.id}));return}
   if(m.tab){const l=document.createElement("a");l.href=m.url;l.target="_blank";l.rel="noopener";l.click();return}
   [...$("nav").querySelectorAll("button")].forEach(b=>b.classList.toggle("on",b.dataset.id===m.id));
   $("t").textContent=m.nama;$("k").textContent=m.ket;$("ext").href=m.url;$("rl").onclick=()=>{const f=$("fr_"+m.id);if(f){$("ld").classList.remove("hid");f.src=m.url}};

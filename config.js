@@ -29,9 +29,8 @@ window.HUB = {
       ket: "Pantau pesanan harga grosir" },
     { grup: "Bengkel", id: "member", nama: "Member & Chat", ikon: "👥", url: "https://sumberabadimotor99-droid.github.io/PROMO-MEMBER/",
       ket: "Member yang sudah daftar + kirim chat WhatsApp" },
-    // tab:true = dibuka di tab baru (situs kasir biasanya tidak mau tampil di dalam halaman lain)
-    { grup: "Kasir", id: "iseller", nama: "iSeller", ikon: "", url: "https://dashboard.isellercommerce.com/Dashboard",
-      ket: "Kasir dan laporan penjualan. Dibuka di tab baru", tab: true }
-    // Tambah menu baru (mis. ubah harga): salin satu baris { grup, id, nama, ikon, url, ket } di atas
+    // panel:true = halaman buatan hub sendiri (tidak membuka situs luar). tab:true = dibuka di tab baru.
+    { grup: "Alat", id: "spin", nama: "Spin Giveaway", ikon: "", url: "",
+      ket: "Putar hadiah atau pemenang. Daftar diisi sendiri", panel: true }
   ]
 };
