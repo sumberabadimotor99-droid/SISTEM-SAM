@@ -39,17 +39,19 @@ const SERVICES = {
   }
 };
 
+const opened = new Set();
 function render() {
   const el = $("stats"); if (!el) return;
+  if (el.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return; // jangan hapus ketikan
   el.innerHTML = Object.entries(SERVICES).map(([id, sv]) => {
     const s = state[id];
     if (s.st === "ok") return sv.cards(s).map(([l, v, c]) => `<div class="stat ${c || ""}"><small>${l}</small><b>${esc(v)}</b></div>`).join("")
       + `<button class="stat-x" data-out="${id}" title="Putuskan ${sv.label}">Putuskan ${sv.label}</button>`;
     if (s.st === "err") return `<div class="stat off"><small>${sv.label}</small><span>${esc(s.msg)}</span><button data-out="${id}">Keluar</button></div>`;
     if (s.st === "init") return `<div class="stat off"><small>${sv.label}</small><span>Memuat…</span></div>`;
-    return `<form class="stat off cn" data-cn="${id}"><small>${sv.label} · belum terhubung</small><span>${sv.hint}</span>
-      <input type="email" placeholder="Email" autocomplete="off" required><input type="password" placeholder="Password / PIN" autocomplete="off" required>
-      <button>Hubungkan</button><em>${esc(s.msg || "")}</em></form>`;
+    return `<details class="stat off cn" data-d="${id}" ${(opened.has(id) || s.msg) ? "open" : ""}><summary><span>🔌 ${sv.label}</span><u>Hubungkan</u></summary>
+      <form data-cn="${id}"><span>${sv.hint}</span><input type="email" placeholder="Email" autocomplete="off" required><input type="password" placeholder="Password / PIN" autocomplete="off" required>
+      <button>Hubungkan</button><em>${esc(s.msg || "")}</em></form></details>`;
   }).join("");
 }
 
@@ -81,3 +83,4 @@ document.addEventListener("click", e => {
 $("out")?.addEventListener("click", () => Object.values(state).forEach(s => s.auth && signOut(s.auth)));
 render();
 document.addEventListener("hubhome", render);
+document.addEventListener("toggle", e => { const d = e.target.dataset && e.target.dataset.d; if (d) e.target.open ? opened.add(d) : opened.delete(d); }, true);
