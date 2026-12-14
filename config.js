@@ -32,7 +32,7 @@ window.HUB = {
     // panel:true = halaman buatan hub sendiri (tidak membuka situs luar). tab:true = dibuka di tab baru.
     { grup: "Alat", id: "spin", nama: "Spin Giveaway", ikon: "", url: "",
       ket: "Putar hadiah atau pemenang. Daftar diisi sendiri", panel: true },
-    { grup: "Alat", id: "tawar", nama: "Penawaran WA", ikon: "", url: "",
+    { grup: "Alat", id: "tawar", nama: "Chat Member Grosir", ikon: "", url: "",
       ket: "Daftar nomor bengkel + naskah pesan. Kirim sendiri lewat WhatsApp", panel: true },
     { grup: "Pesan", id: "repliz", nama: "Pesan IG & TikTok", ikon: "", url: "https://repliz.com/user/dashboard",
       ket: "Cek DM dan balas otomatis lewat Repliz. Dibuka di tab baru", tab: true }

@@ -1,4 +1,4 @@
-// Penawaran grosir via WhatsApp. Daftar disimpan hanya di browser ini (localStorage).
+// Chat Member Grosir (penawaran grosir via WhatsApp). Daftar disimpan hanya di browser ini (localStorage).
 // Hub TIDAK mengirim apa pun: tombol hanya membuka WhatsApp dengan pesan terisi, pemilik yang menekan kirim.
 (() => {
   const root = document.getElementById("panel-tawar");

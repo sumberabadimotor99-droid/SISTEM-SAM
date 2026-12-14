@@ -20,7 +20,7 @@ function build(){
   let g="";H.modules.forEach(m=>{if(m.grup&&m.grup!==g){g=m.grup;const l=document.createElement("div");l.className="grp";l.textContent=g;$("nav").appendChild(l)}
     const b=document.createElement("button");b.dataset.id=m.id;b.innerHTML=`${ic(m.id,m.ikon)}<span class="nm">${m.nama}</span>${m.tab?EXT:""}`;b.onclick=()=>open(m.id);$("nav").appendChild(b)});
   const home=document.createElement("button");home.dataset.id="home";home.innerHTML=`${ic("home")}<span class="nm">Beranda</span>`;home.onclick=()=>open("home");$("nav").prepend(home);
-  $("home").innerHTML='<h2>Halo, Admin</h2><p>Pilih yang mau dipantau hari ini.</p><div class="grid">'+H.modules.map((m,i)=>`<button class="tile" data-go="${m.id}"><em>No. ${String(i+1).padStart(3,"0")}${m.grup?" / "+m.grup:""}</em>${ic(m.id,m.ikon)}<b>${m.nama}${m.tab?EXT:""}</b><small>${m.ket}</small></button>`).join("")+'</div><div id="attn"></div><h3 class="sec">Ringkasan</h3><div class="stats" id="stats"></div>';
+  $("home").innerHTML='<div class="eye">RUANG KELOLA ANDA</div><h2>Halo, Admin</h2><p>Pilih yang mau dipantau hari ini.</p><div class="grid">'+H.modules.map((m,i)=>`<button class="tile" data-go="${m.id}"><em>${(m.grup||"Utama").toUpperCase()}</em>${ic(m.id,m.ikon)}<b>${m.nama}${m.tab?EXT:""}</b><small>${m.ket}</small></button>`).join("")+'</div><div id="attn"></div><h3 class="sec">Ringkasan</h3><div class="stats" id="stats"></div>';
   document.dispatchEvent(new Event("hubhome"));
   $("home").onclick=e=>{const t=e.target.closest("[data-go]");if(t)open(t.dataset.go)};
   const h0=location.hash.slice(1);open(H.modules.some(x=>x.id===h0&&!x.tab)?h0:"home")}
