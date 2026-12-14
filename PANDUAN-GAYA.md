@@ -1,44 +1,55 @@
-# Panduan gaya "Nota Bengkel" (Sumber Abadi)
+# Panduan gaya "Ruang Kelola" (Sumber Abadi)
 
 Dipakai supaya situs lain (Pesanan/Grosir, Member) tampil serasi dengan hub.
-Sumber aslinya: `style.css` di repo ini. Tidak ada rahasia di sini.
+Sumber aslinya: `style.css` di repo SISTEM-SAM. Tidak ada rahasia di sini.
+Hanya ubah tampilan (CSS). Jangan ubah logika, data, link, nama menu, atau isi pesan.
 
 ## Rasa
-Seperti nota bengkel: kertas putih, tinta biru tua, garis ganda, baris bertitik, stempel merah.
-Tegas, mudah dibaca sekilas, tidak ramai. Sudut kotak (radius 0 sampai 2px), bukan bulat.
-Merah hanya untuk hal yang perlu perhatian atau tombol aksi utama.
+Terang, lega, rapi. Latar abu hangat, kartu putih bersudut membulat, merah Sumber Abadi
+hanya untuk tombol utama, menu aktif, dan hal yang perlu perhatian. Huruf besar dan jelas,
+teks kecil tetap gelap supaya mudah dibaca (hindari abu pucat).
 
 ## Token (salin apa adanya)
 ```css
 :root{
-  --red:#d71920; --red-d:#b8141a; --tint:#fbeaea;
-  --ink:#1b2440; --bg:#f4f4f2; --paper:#fff; --line:#c9ccd4; --mut:#5d6577; --dot:#9aa0ae;
-  --f-body:"Libre Franklin","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
-  --f-mono:"Courier Prime","Courier New",ui-monospace,monospace;
+  --red:#d71920; --red-d:#b8141a; --tint:#fbeeee; --tint-b:#f0cccc;
+  --ink:#1f2430; --bg:#f7f6f4; --paper:#fff; --line:#dfe3e6; --mut:#4e5663; --dot:#c3c9cf;
+  --f-body:"Plus Jakarta Sans","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --r:10px;   /* tombol, input */
+  --rc:14px;  /* kartu */
 }
+body{font-family:var(--f-body);background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5}
 ```
-Font dari Google Fonts: `Libre Franklin` (400, 500, 700) dan `Courier Prime` (400, 700).
-Huruf mesin ketik (`--f-mono`) hanya untuk angka, kode, dan label kecil.
+Font dari Google Fonts: `Plus Jakarta Sans` (400, 500, 600, 700, 800).
+Satu font untuk semuanya. Tidak ada huruf mesin ketik atau huruf berkait.
+Angka besar: tebal 800, ukuran 28 sampai 34px.
 
 ## Komponen
-- **Latar halaman:** `--bg`. Kartu dan panel: `--paper`, border 1px `--line`.
-- **Kartu penting:** tambah `border-top: 4px double var(--ink)`.
-- **Judul bagian kecil:** 12px, huruf kapital, `letter-spacing:.14em`, tebal.
-- **Tombol utama:** latar `--red`, teks putih, tebal, tinggi minimal 44px, radius 2px. Hover `--red-d`.
-- **Tombol biasa:** latar `--paper`, border `--line`. Hover: border `--red`, teks `--red-d`.
-- **Baris data:** label di kiri, garis titik `2px dotted var(--dot)` memanjang, angka (mono) di kanan.
+- **Latar halaman:** `--bg`. **Kartu/panel:** `--paper`, border 1px `--line`, radius `--rc`,
+  padding 16 sampai 22px. Tanpa garis ganda. Bayangan boleh tipis (`0 6px 18px #1f24301a`) hanya saat hover.
+- **Judul halaman:** kecil di atasnya (eyebrow) 12 sampai 13px, huruf kapital, tebal,
+  `letter-spacing:.12em`, warna `--red-d`; di bawahnya judul 34px tebal 800.
+- **Judul bagian kecil:** 12px, kapital, tebal, `letter-spacing:.12em`.
+- **Kotak "Perlu perhatian":** latar `#fffaf0`, border `#f0dfb8`, radius `--rc`; isi tiga kartu putih kecil.
+- **Kotak ajakan:** latar `--tint`, border `--tint-b`, radius `--rc`, satu tombol utama di kanan.
+- **Tombol utama:** latar `--red-d`, teks putih, tebal, tinggi minimal 44px, radius `--r`. Hover lebih gelap.
+- **Tombol biasa:** latar `--paper`, border 1px `--line`, radius `--r`. Hover: border `--red`, teks `--red-d`.
+- **Tab/menu pil:** latar putih, border `--line`, radius `--r`, tinggi 44px. Aktif: latar `--red-d`, teks putih.
+- **Baris daftar:** garis bawah 1px `--line` (bukan titik-titik).
 - **Lencana jumlah:** latar `--red`, teks putih, bulat penuh, 12px tebal.
-- **Item aktif di menu:** latar `--tint`, garis kiri 4px `--red`, teks tebal.
-- **Input:** tinggi minimal 44px, border `--line`, fokus: `outline:3px solid var(--ink)`.
+- **Item aktif di menu samping:** latar `--tint`, garis kiri 4px `--red`, teks tebal, radius `--r`.
+- **Input:** tinggi minimal 44px, border 1px `--line`, radius `--r`, fokus `outline:3px solid var(--ink)`.
+- **WhatsApp:** tombol kirim WA boleh hijau tua `#15803d` (teks putih lolos kontras).
 
 ## Aturan
-- Kontras teks minimal 4,5 banding 1 (teks abu `--mut` di atas `--paper` sudah lolos).
+- Kontras teks minimal 4,5 banding 1. Jangan pakai abu lebih pucat dari `--mut` untuk teks.
 - Fokus keyboard harus terlihat. Jangan `outline:none` tanpa pengganti.
-- Animasi cepat (sekitar 120ms), tanpa efek berlebihan. Hormati `prefers-reduced-motion`.
+- Animasi cepat (sekitar 120ms). Hormati `prefers-reduced-motion`.
 - Ikon garis (stroke 2px), bukan emoji.
 - Target sentuh minimal 44px. Di HP, menu utama di bawah.
 
 ## Yang JANGAN diubah
 - Logika, data, link, nama menu, dan isi pesan.
 - PROMO-MEMBER: jangan diubah tanpa persetujuan pemilik. Barcode pendaftarannya dipakai publik.
-  Kalau tampilan mau diseragamkan, uji dulu di salinan terpisah, jangan di situs yang hidup.
+  Tampilan barunya diuji di salinan terpisah (`/member-baru/` di repo hub), bukan di situs yang hidup.
+- Logo dan nama merek lain tidak boleh dipakai. Gaya ini hanya terinspirasi tata letak, bukan merek.
