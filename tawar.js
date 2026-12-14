@@ -36,17 +36,26 @@
   // Baris judul (nama,nomor,status) dilewati
   const isHeader = l => /^["\s]*nama["\s]*[,;\t|]/i.test(l) && /nomor|no\.?|hp|wa/i.test(l);
 
-  function check(text) {
+  // items: [{nama, raw, status}] -> {baru, ada, dobel, salah}
+  function check(items) {
     const have = new Map(S.rows.map(r => [r.no, r])), seen = new Set(), res = { baru: [], ada: [], dobel: [], salah: [] };
-    text.split("\n").map(x => x.trim()).filter(x => x && !isHeader(x)).forEach(l => {
-      const r = parseLine(l);
-      if (!okNo(r.no)) res.salah.push(l);
-      else if (have.has(r.no)) res.ada.push({ ...r, lama: have.get(r.no) });
-      else if (seen.has(r.no)) res.dobel.push(r);
-      else { seen.add(r.no); res.baru.push(r); }
+    items.forEach(it => {
+      const no = norm(it.raw);
+      if (!okNo(no)) res.salah.push((it.nama ? it.nama + " - " : "") + (it.raw || "nomor kosong"));
+      else if (have.has(no)) res.ada.push({ nama: it.nama, no, status: it.status, lama: have.get(no) });
+      else if (seen.has(no)) res.dobel.push({ nama: it.nama, no });
+      else { seen.add(no); res.baru.push({ nama: it.nama, no, status: it.status }); }
     });
     return res;
   }
+  // baris teks bebas (dari file) -> item
+  const itemsFromText = text => text.split("\n").map(x => x.trim()).filter(x => x && !isHeader(x)).map(l => { const r = parseLine(l); return { nama: r.nama, raw: r.no || l, status: r.status }; });
+  // dua kolom (satu baris = satu bengkel)
+  const itemsFromBoxes = () => {
+    const a = $("tw-nama").value.split("\n"), b = $("tw-no").value.split("\n"), out = [];
+    for (let i = 0; i < Math.max(a.length, b.length); i++) { const nama = (a[i] || "").trim(), raw = (b[i] || "").trim(); if (nama || raw) out.push({ nama, raw, status: "belum" }); }
+    return out;
+  };
 
   root.innerHTML = `
   <div class="tw">
@@ -57,9 +66,14 @@
       <small id="tw-prev"></small>
     </section>
     <section class="tw-box">
-      <h3 class="sec">2. Masukkan daftar nomor</h3>
-      <label for="tw-in">Tempel daftar, satu bengkel per baris. Contoh: <code>Bengkel Maju, 0812-3456-7890</code> atau nomornya saja</label>
-      <textarea id="tw-in" rows="5" placeholder="Bengkel Maju, 081234567890&#10;Jaya Motor, +62 857 1111 2222"></textarea>
+      <h3 class="sec">2. Masukkan nomor bengkel</h3>
+      <p class="tw-hint"><b>Satu bengkel:</b> isi nama dan nomor, lalu Tambah.</p>
+      <div class="tw-one"><div><label for="tw-n1">Nama bengkel</label><input id="tw-n1" autocomplete="off" placeholder="Bengkel Maju"></div><div><label for="tw-p1">Nomor WhatsApp</label><input id="tw-p1" type="tel" inputmode="tel" autocomplete="off" placeholder="0812-3456-7890"></div><button class="btn" id="tw-one">Tambah</button></div>
+      <p class="tw-hint"><b>Banyak sekaligus:</b> tempel di dua kolom. Baris yang sejajar = satu bengkel. Bisa juga salin dua kolom dari Excel atau Google Sheets, tempel di kolom Nama, otomatis terbagi dua.</p>
+      <div class="tw-cols">
+        <div><label for="tw-nama">Nama bengkel</label><textarea id="tw-nama" rows="6" wrap="off" placeholder="Bengkel Maju&#10;Jaya Motor"></textarea></div>
+        <div><label for="tw-no">Nomor WhatsApp</label><textarea id="tw-no" rows="6" wrap="off" inputmode="tel" placeholder="081234567890&#10;+62 857 1111 2222"></textarea></div>
+      </div>
       <div class="tw-act"><button class="btn" id="tw-check">Cek dulu</button><label class="filebtn" for="tw-file">Ambil dari file (.csv / .txt)</label><input type="file" id="tw-file" accept=".csv,.txt,text/csv,text/plain" hidden></div>
       <div id="tw-rep" role="status" aria-live="polite"></div>
     </section>
@@ -88,7 +102,7 @@
     box.appendChild(ul);
     const det = (title, arr) => { if (!arr.length) return; const d = el("details"); d.appendChild(el("summary", "", title + " (" + arr.length + ")")); const u = el("ul", "tw-mini"); arr.slice(0, 50).forEach(x => u.appendChild(el("li", "", typeof x === "string" ? x : (x.nama ? x.nama + " - " : "") + fmt(x.no) + (x.lama ? " (di daftar: " + (x.lama.nama || "tanpa nama") + ", " + ST[x.lama.status] + ")" : "")))); d.appendChild(u); box.appendChild(d); };
     det("Sudah ada di daftar", p.ada); det("Tidak valid, perlu dicek", p.salah); det("Dobel", p.dobel);
-    if (p.baru.length) { const b = el("button", "btn", "Tambahkan " + p.baru.length + " yang baru"); b.onclick = () => { S.rows.push(...p.baru.map(r => ({ nama: r.nama, no: r.no, status: r.status, tgl: "" }))); save(); pending = null; $("tw-in").value = ""; renderReport(); renderList(); }; box.appendChild(b); }
+    if (p.baru.length) { const b = el("button", "btn", "Tambahkan " + p.baru.length + " yang baru"); b.onclick = () => { S.rows.push(...p.baru.map(r => ({ nama: r.nama, no: r.no, status: r.status, tgl: "" }))); save(); pending = null; $("tw-nama").value = ""; $("tw-no").value = ""; renderReport(); renderList(); }; box.appendChild(b); }
   }
 
   function renderList() {
@@ -118,8 +132,25 @@
   const prev = () => { $("tw-prev").textContent = "Contoh hasil: " + msgFor("Bengkel Maju"); };
   $("tw-msg").value = S.msg; prev();
   $("tw-msg").oninput = e => { S.msg = e.target.value; save(); prev(); renderList(); };
-  $("tw-check").onclick = () => { pending = check($("tw-in").value); renderReport(); };
-  $("tw-file").onchange = async e => { const f = e.target.files[0]; if (f) { $("tw-in").value = await f.text(); pending = check($("tw-in").value); renderReport(); } e.target.value = ""; };
+  $("tw-check").onclick = () => { pending = check(itemsFromBoxes()); renderReport(); };
+  // Tempel dari Excel/Sheets (kolom dipisah tab) di kolom Nama -> terbagi ke dua kolom
+  $("tw-nama").addEventListener("input", e => {
+    if (!e.target.value.includes("\t")) return;
+    const L = e.target.value.split("\n").map(l => l.split("\t")), no = $("tw-no").value.split("\n");
+    e.target.value = L.map(x => (x[0] || "").trim()).join("\n");
+    $("tw-no").value = L.map((x, i) => (x[1] || no[i] || "").trim()).join("\n");
+  });
+  $("tw-one").onclick = () => {
+    pending = check([{ nama: $("tw-n1").value.trim(), raw: $("tw-p1").value.trim(), status: "belum" }]);
+    if (pending.baru.length) { S.rows.push({ ...pending.baru[0], tgl: "" }); save(); $("tw-n1").value = ""; $("tw-p1").value = ""; $("tw-n1").focus(); renderList(); const box = $("tw-rep"); box.textContent = ""; box.appendChild(el("p", "tw-ok", "Ditambahkan. Cek di daftar bawah.")); pending = null; }
+    else renderReport();
+  };
+  $("tw-file").onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    const it = itemsFromText(await f.text());
+    $("tw-nama").value = it.map(x => x.nama).join("\n"); $("tw-no").value = it.map(x => x.raw).join("\n");
+    pending = check(it.map((x, i) => ({ ...x }))); renderReport();
+  };
   $("tw-q").oninput = e => { S.q = e.target.value; renderList(); };
   $("tw-exp").onclick = () => {
     const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';

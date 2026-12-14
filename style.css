@@ -161,6 +161,15 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 
 
 /* ===== Penawaran WA ===== */
+.tw-hint{margin:10px 0 6px;font-size:14px;color:var(--mut)}.tw-hint b{color:var(--ink)}
+.tw-one{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-bottom:6px}
+.tw-one label,.tw-cols label{margin:0 0 4px;font-weight:700;font-size:13px}
+.tw-one input{width:100%;min-height:44px}
+.tw-one .btn{width:auto;margin:0;padding:10px 22px}
+.tw-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tw-cols textarea{font-family:var(--f-mono);font-size:14px;line-height:1.6;white-space:pre;overflow:auto;resize:vertical}
+.tw-ok{margin:6px 0;color:var(--ink);font-weight:700}
+@media(max-width:560px){.tw-one{grid-template-columns:1fr}.tw-one .btn{width:100%}}
 .tw{display:flex;flex-direction:column;gap:18px;max-width:900px}
 .tw-box{background:var(--paper);border:1px solid var(--line);border-top:4px double var(--ink);padding:16px 20px 18px}
 .tw-box .sec{margin:0 0 8px}
