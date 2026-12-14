@@ -159,6 +159,44 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 @media(max-width:860px){.spin{grid-template-columns:1fr}.panel{padding:18px 16px}}
 @media(prefers-reduced-motion:reduce){.wheel-wrap canvas{transition:none!important}}
 
+
+/* ===== Penawaran WA ===== */
+.tw{display:flex;flex-direction:column;gap:18px;max-width:900px}
+.tw-box{background:var(--paper);border:1px solid var(--line);border-top:4px double var(--ink);padding:16px 20px 18px}
+.tw-box .sec{margin:0 0 8px}
+.tw-box .sec span{font-family:var(--f-mono);color:var(--red-d);text-transform:none;letter-spacing:0;font-size:13px}
+.tw-box label{display:block;font-size:14px;margin:6px 0}
+.tw-box code{font-family:var(--f-mono);background:var(--bg);padding:1px 5px}
+.tw-box textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:2px;font:inherit;background:var(--paper);color:var(--ink);resize:vertical}
+.tw-box textarea:focus{outline:3px solid var(--ink);outline-offset:1px;border-color:var(--ink)}
+.tw-box>small,#tw-prev{display:block;color:var(--mut);font-size:13px;margin-top:6px;overflow-wrap:anywhere}
+.tw-act{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.tw-act .btn{width:auto;margin:0;padding:10px 20px}
+.tw-act button:not(.btn),.filebtn{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:2px;background:var(--paper);display:inline-flex;align-items:center;cursor:pointer;font-size:14px;margin:0}
+.tw-act button:not(.btn):hover,.filebtn:hover{border-color:var(--red);color:var(--red-d)}
+.tw-sum{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:4px}
+.tw-sum b{font-family:var(--f-mono);font-size:20px;color:var(--red-d)}.tw-sum b.z{color:var(--mut)}
+#tw-rep details{margin:4px 0;font-size:14px}#tw-rep summary{cursor:pointer;min-height:32px}
+.tw-mini{margin:4px 0 8px;padding-left:20px;color:var(--mut);font-size:13px}
+#tw-rep .btn{width:auto;padding:10px 20px;margin-top:8px}
+.tw-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.tw-tabs{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.tw-tabs button{min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:2px;background:var(--paper);font-size:13px}
+.tw-tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#tw-q{width:220px;min-height:40px;padding:6px 10px}
+.tw-list{list-style:none;margin:0;padding:0}
+.tw-row{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:2px dotted var(--dot)}
+.tw-row .who{display:flex;flex-direction:column;min-width:0}.tw-row .who b{overflow-wrap:anywhere}
+.tw-row .who span{font-family:var(--f-mono);font-size:13px;color:var(--mut)}
+.tw-row select{min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:2px;background:var(--paper);font:inherit;font-size:14px}
+.tw-row .wa{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;background:var(--red);color:#fff;font-weight:700;text-decoration:none;border-radius:2px}
+.tw-row .wa:hover{background:var(--red-d)}
+.tw-row .del{min-height:44px;padding:8px 10px;border:0;background:none;color:var(--mut);text-decoration:underline;font-size:13px}
+.tw-row.s-dikirim .who b,.tw-row.s-lewati .who b{color:var(--mut)}
+.tw-row.s-membalas{background:var(--tint)}
+.tw-empty{padding:16px 0;color:var(--mut);font-size:14px}
+@media(max-width:860px){.tw-row{grid-template-columns:1fr 1fr;}.tw-row .who{grid-column:1/-1}#tw-q{width:100%}}
+
 /* ===== HP: menu di bawah ===== */
 @media(max-width:720px){
   #app{flex-direction:column-reverse}

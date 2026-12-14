@@ -31,6 +31,8 @@ window.HUB = {
       ket: "Member yang sudah daftar + kirim chat WhatsApp" },
     // panel:true = halaman buatan hub sendiri (tidak membuka situs luar). tab:true = dibuka di tab baru.
     { grup: "Alat", id: "spin", nama: "Spin Giveaway", ikon: "", url: "",
-      ket: "Putar hadiah atau pemenang. Daftar diisi sendiri", panel: true }
+      ket: "Putar hadiah atau pemenang. Daftar diisi sendiri", panel: true },
+    { grup: "Alat", id: "tawar", nama: "Penawaran WA", ikon: "", url: "",
+      ket: "Daftar nomor bengkel + naskah pesan. Kirim sendiri lewat WhatsApp", panel: true }
   ]
 };
