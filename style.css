@@ -162,14 +162,14 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 
 /* ===== Penawaran WA ===== */
 .tw-hint{margin:10px 0 6px;font-size:14px;color:var(--mut)}.tw-hint b{color:var(--ink)}
-.tw-one{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-bottom:6px}
-.tw-one label,.tw-cols label{margin:0 0 4px;font-weight:700;font-size:13px}
-.tw-one input{width:100%;min-height:44px}
-.tw-one .btn{width:auto;margin:0;padding:10px 22px}
-.tw-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tw-cols textarea{font-family:var(--f-mono);font-size:14px;line-height:1.6;white-space:pre;overflow:auto;resize:vertical}
+.tw-head,.tw-gr{display:grid;grid-template-columns:1fr 22px 1fr;gap:8px;align-items:center}
+.tw-head{font-size:13px;font-weight:700;margin:6px 0 4px}
+.tw-gr{margin-bottom:6px}
+.tw-gr input{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:2px;font:inherit;background:var(--paper);color:var(--ink);min-width:0}
+.tw-gr input.no{font-family:var(--f-mono);font-size:15px}
+.tw-gr i{font-style:normal;font-family:var(--f-mono);font-weight:700;color:var(--red-d);text-align:center}
 .tw-ok{margin:6px 0;color:var(--ink);font-weight:700}
-@media(max-width:560px){.tw-one{grid-template-columns:1fr}.tw-one .btn{width:100%}}
+@media(max-width:560px){.tw-head,.tw-gr{grid-template-columns:1fr 14px 1fr;gap:4px}.tw-gr input.no{font-size:14px;padding:8px 6px}.tw-gr input.nm{padding:8px 6px}}
 .tw{display:flex;flex-direction:column;gap:18px;max-width:900px}
 .tw-box{background:var(--paper);border:1px solid var(--line);border-top:4px double var(--ink);padding:16px 20px 18px}
 .tw-box .sec{margin:0 0 8px}

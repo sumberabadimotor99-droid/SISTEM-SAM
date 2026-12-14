@@ -18,7 +18,7 @@
 
   // Satu baris -> {nama, no, status}. Menerima: "Nama, 0812...", "0812...", "Nama;0812;sudah" dan lainnya.
   function parseLine(line) {
-    const parts = line.split(/[,;\t|]/).map(x => x.replace(/^["'\s]+|["'\s]+$/g, "")).filter(Boolean);
+    const parts = line.split(/[,;\t|>\u2192]/).map(x => x.replace(/^["'\s]+|["'\s]+$/g, "")).filter(Boolean);
     let no = "", nama = "", status = "belum";
     const rest = [];
     for (const p of parts) {
@@ -31,7 +31,7 @@
       const k = Object.keys(ST).find(k => ST[k].toLowerCase() === p.toLowerCase() || k === p.toLowerCase());
       if (k) status = k; else if (!nama) nama = p;
     }
-    return { nama, no: norm(no), status };
+    return { nama, raw: no, no: norm(no), status };
   }
   // Baris judul (nama,nomor,status) dilewati
   const isHeader = l => /^["\s]*nama["\s]*[,;\t|]/i.test(l) && /nomor|no\.?|hp|wa/i.test(l);
@@ -48,14 +48,8 @@
     });
     return res;
   }
-  // baris teks bebas (dari file) -> item
-  const itemsFromText = text => text.split("\n").map(x => x.trim()).filter(x => x && !isHeader(x)).map(l => { const r = parseLine(l); return { nama: r.nama, raw: r.no || l, status: r.status }; });
-  // dua kolom (satu baris = satu bengkel)
-  const itemsFromBoxes = () => {
-    const a = $("tw-nama").value.split("\n"), b = $("tw-no").value.split("\n"), out = [];
-    for (let i = 0; i < Math.max(a.length, b.length); i++) { const nama = (a[i] || "").trim(), raw = (b[i] || "").trim(); if (nama || raw) out.push({ nama, raw, status: "belum" }); }
-    return out;
-  };
+  // baris teks bebas (dari file / tempelan) -> item
+  const itemsFromText = text => text.split("\n").map(x => x.trim()).filter(x => x && !isHeader(x)).map(l => { const r = parseLine(l); return { nama: r.nama, raw: r.raw || "", status: r.status }; });
 
   root.innerHTML = `
   <div class="tw">
@@ -67,14 +61,10 @@
     </section>
     <section class="tw-box">
       <h3 class="sec">2. Masukkan nomor bengkel</h3>
-      <p class="tw-hint"><b>Satu bengkel:</b> isi nama dan nomor, lalu Tambah.</p>
-      <div class="tw-one"><div><label for="tw-n1">Nama bengkel</label><input id="tw-n1" autocomplete="off" placeholder="Bengkel Maju"></div><div><label for="tw-p1">Nomor WhatsApp</label><input id="tw-p1" type="tel" inputmode="tel" autocomplete="off" placeholder="0812-3456-7890"></div><button class="btn" id="tw-one">Tambah</button></div>
-      <p class="tw-hint"><b>Banyak sekaligus:</b> tempel di dua kolom. Baris yang sejajar = satu bengkel. Bisa juga salin dua kolom dari Excel atau Google Sheets, tempel di kolom Nama, otomatis terbagi dua.</p>
-      <div class="tw-cols">
-        <div><label for="tw-nama">Nama bengkel</label><textarea id="tw-nama" rows="6" wrap="off" placeholder="Bengkel Maju&#10;Jaya Motor"></textarea></div>
-        <div><label for="tw-no">Nomor WhatsApp</label><textarea id="tw-no" rows="6" wrap="off" inputmode="tel" placeholder="081234567890&#10;+62 857 1111 2222"></textarea></div>
-      </div>
-      <div class="tw-act"><button class="btn" id="tw-check">Cek dulu</button><label class="filebtn" for="tw-file">Ambil dari file (.csv / .txt)</label><input type="file" id="tw-file" accept=".csv,.txt,text/csv,text/plain" hidden></div>
+      <p class="tw-hint">Satu toko = satu baris. Nama di kolom kiri, nomor di kolom kanan. Bisa tempel banyak sekaligus, misalnya <code>sumber abadi &gt; 082225238243</code> per baris, atau salin dua kolom dari Excel / Google Sheets.</p>
+      <div class="tw-head" aria-hidden="true"><span>Nama toko / bengkel</span><span></span><span>Nomor WhatsApp</span></div>
+      <div class="tw-grid" id="tw-grid"></div>
+      <div class="tw-act"><button id="tw-addrow">+ Tambah baris</button><button class="btn" id="tw-check">Cek dulu</button><label class="filebtn" for="tw-file">Ambil dari file (.csv / .txt)</label><input type="file" id="tw-file" accept=".csv,.txt,text/csv,text/plain" hidden></div>
       <div id="tw-rep" role="status" aria-live="polite"></div>
     </section>
     <section class="tw-box">
@@ -102,7 +92,7 @@
     box.appendChild(ul);
     const det = (title, arr) => { if (!arr.length) return; const d = el("details"); d.appendChild(el("summary", "", title + " (" + arr.length + ")")); const u = el("ul", "tw-mini"); arr.slice(0, 50).forEach(x => u.appendChild(el("li", "", typeof x === "string" ? x : (x.nama ? x.nama + " - " : "") + fmt(x.no) + (x.lama ? " (di daftar: " + (x.lama.nama || "tanpa nama") + ", " + ST[x.lama.status] + ")" : "")))); d.appendChild(u); box.appendChild(d); };
     det("Sudah ada di daftar", p.ada); det("Tidak valid, perlu dicek", p.salah); det("Dobel", p.dobel);
-    if (p.baru.length) { const b = el("button", "btn", "Tambahkan " + p.baru.length + " yang baru"); b.onclick = () => { S.rows.push(...p.baru.map(r => ({ nama: r.nama, no: r.no, status: r.status, tgl: "" }))); save(); pending = null; $("tw-nama").value = ""; $("tw-no").value = ""; renderReport(); renderList(); }; box.appendChild(b); }
+    if (p.baru.length) { const b = el("button", "btn", "Tambahkan " + p.baru.length + " yang baru"); b.onclick = () => { S.rows.push(...p.baru.map(r => ({ nama: r.nama, no: r.no, status: r.status, tgl: "" }))); save(); pending = null; resetGrid(); renderReport(); renderList(); }; box.appendChild(b); }
   }
 
   function renderList() {
@@ -132,25 +122,41 @@
   const prev = () => { $("tw-prev").textContent = "Contoh hasil: " + msgFor("Bengkel Maju"); };
   $("tw-msg").value = S.msg; prev();
   $("tw-msg").oninput = e => { S.msg = e.target.value; save(); prev(); renderList(); };
-  $("tw-check").onclick = () => { pending = check(itemsFromBoxes()); renderReport(); };
-  // Tempel dari Excel/Sheets (kolom dipisah tab) di kolom Nama -> terbagi ke dua kolom
-  $("tw-nama").addEventListener("input", e => {
-    if (!e.target.value.includes("\t")) return;
-    const L = e.target.value.split("\n").map(l => l.split("\t")), no = $("tw-no").value.split("\n");
-    e.target.value = L.map(x => (x[0] || "").trim()).join("\n");
-    $("tw-no").value = L.map((x, i) => (x[1] || no[i] || "").trim()).join("\n");
+  // ----- tabel input: satu baris = satu toko -----
+  const grid = $("tw-grid"), rowsEls = () => [...grid.children];
+  function addRow(nama = "", no = "") {
+    const r = el("div", "tw-gr"), a = el("input", "nm"), b = el("input", "no"), arrow = el("i", "", ">");
+    a.placeholder = "Nama toko"; a.setAttribute("aria-label", "Nama toko"); a.autocomplete = "off"; a.value = nama;
+    b.placeholder = "0812-3456-7890"; b.type = "tel"; b.inputMode = "tel"; b.setAttribute("aria-label", "Nomor WhatsApp"); b.autocomplete = "off"; b.value = no;
+    arrow.setAttribute("aria-hidden", "true"); r.append(a, arrow, b); grid.appendChild(r); return r;
+  }
+  function resetGrid() { grid.textContent = ""; for (let i = 0; i < 5; i++) addRow(); }
+  function fillFrom(start, items) {
+    items.forEach((it, k) => { while (rowsEls().length <= start + k) addRow(); const r = rowsEls()[start + k]; if (it.nama != null) r.querySelector(".nm").value = it.nama; if (it.raw != null) r.querySelector(".no").value = it.raw; });
+  }
+  const itemsFromGrid = () => rowsEls().map(r => ({ nama: r.querySelector(".nm").value.trim(), raw: r.querySelector(".no").value.trim(), status: "belum" })).filter(x => x.nama || x.raw);
+  grid.addEventListener("paste", e => {
+    const t = e.clipboardData.getData("text"), inp = e.target;
+    if (!inp.matches("input") || !/[\n\t>\u2192]/.test(t.trim())) return; // tempelan satu baris biasa: biarkan normal
+    e.preventDefault();
+    const idx = rowsEls().indexOf(inp.parentNode), lines = t.split(/\r?\n/).map(x => x.trim()).filter(x => x && !isHeader(x));
+    if (inp.classList.contains("no") && !lines.some(l => /[\t>,;|\u2192]/.test(l))) fillFrom(idx, lines.map(l => ({ raw: l })));
+    else fillFrom(idx, itemsFromText(lines.join("\n")));
   });
-  $("tw-one").onclick = () => {
-    pending = check([{ nama: $("tw-n1").value.trim(), raw: $("tw-p1").value.trim(), status: "belum" }]);
-    if (pending.baru.length) { S.rows.push({ ...pending.baru[0], tgl: "" }); save(); $("tw-n1").value = ""; $("tw-p1").value = ""; $("tw-n1").focus(); renderList(); const box = $("tw-rep"); box.textContent = ""; box.appendChild(el("p", "tw-ok", "Ditambahkan. Cek di daftar bawah.")); pending = null; }
-    else renderReport();
-  };
+  grid.addEventListener("keydown", e => {
+    if (e.key !== "Enter" || !e.target.matches("input")) return; e.preventDefault();
+    const r = e.target.parentNode, rows = rowsEls(), i = rows.indexOf(r);
+    if (e.target.classList.contains("nm")) r.querySelector(".no").focus();
+    else { (rows[i + 1] || addRow()).querySelector(".nm").focus(); }
+  });
+  $("tw-addrow").onclick = () => addRow().querySelector(".nm").focus();
+  $("tw-check").onclick = () => { pending = check(itemsFromGrid()); renderReport(); };
   $("tw-file").onchange = async e => {
     const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-    const it = itemsFromText(await f.text());
-    $("tw-nama").value = it.map(x => x.nama).join("\n"); $("tw-no").value = it.map(x => x.raw).join("\n");
-    pending = check(it.map((x, i) => ({ ...x }))); renderReport();
+    const it = itemsFromText(await f.text()); resetGrid(); fillFrom(0, it);
+    pending = check(it); renderReport();
   };
+  resetGrid();
   $("tw-q").oninput = e => { S.q = e.target.value; renderList(); };
   $("tw-exp").onclick = () => {
     const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
