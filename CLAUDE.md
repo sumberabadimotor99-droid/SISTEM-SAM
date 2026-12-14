@@ -17,6 +17,8 @@ Menu diatur di `config.js` (`HUB.modules`). Beranda: kartu menu di atas, "Ringka
 - Situs Public Gold/jadwal di screenshot awal hanya REFERENSI gaya, bukan menu.
 
 ## Status
-Selesai: hub + login, menu Pesanan & Member & Chat, Beranda dirapikan, ringkasan angka (belum diuji dengan akun asli).
-Belum: ganti password kuat, uji angka asli, notifikasi pesanan baru, PWA (pasang di HP), menu "ubah harga" (tunggu link dari pemilik).
-Pemilik ingin memakai skill bernama "Genjutsu" untuk merapikan; skill itu tidak terlihat di sesi sebelumnya.
+Selesai: hub + login; menu Pesanan & Member & Chat (iframe); tampilan "Nota Bengkel" (lihat `PANDUAN-GAYA.md`); lonceng dan lencana pesanan baru + kotak "Perlu perhatian" di Beranda (`live.js`); menu Alat: **Spin Giveaway** (`spin.js`, layar hasil ala Wrapped) dan **Penawaran WA** (`tawar.js`, daftar nomor bengkel, template, tombol buka WhatsApp, kirim manual). Data spin dan penawaran hanya di localStorage browser (ekspor CSV untuk cadangan), tidak ada penulisan ke Firebase.
+Ubah harga grosir: sudah ada di situs Pesanan, menu "Daftar Harga". Jangan dibuat ulang di hub (hub hanya membaca).
+Dilewati atas keputusan pemilik: iSeller, pengingat servis, DM Instagram via API.
+Belum: ganti password kuat (MENDESAK), uji angka asli (Firebase belum diuji dengan akun asli), peringatan pesan IG/TikTok belum dibalas (hitungan manual, belum diputuskan), merapikan tampilan PROMO-MEMBER lewat salinan terpisah (butuh persetujuan pemilik; jangan ubah situs hidup), PWA, ambil peserta spin dari daftar member.
+Catatan: font Libre Franklin + Courier Prime dimuat dari Google Fonts (huruf cadangan dipakai bila tidak ada internet).
