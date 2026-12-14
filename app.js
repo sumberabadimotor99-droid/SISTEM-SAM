@@ -3,6 +3,7 @@ const ICONS={
   home:'<path d="M3 11l9-8 9 8v10H3z"/>',
   pesanan:'<path d="M3 4h3l2 12h11l2-8H7"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>',
   member:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6"/><path d="M17 5a3.5 3.5 0 010 7M19 14c2 1 3 3 3 6"/>',
+  repliz:'<path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/>',
   tawar:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
   spin:'<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4M12 12H3"/>'
 };
