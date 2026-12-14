@@ -26,7 +26,7 @@ window.HUB = {
   },
   modules: [
     { grup: "Bengkel", id: "pesanan", nama: "Pesanan", ikon: "🛒", url: "https://harga-grosir.web.app/admin",
-      ket: "Pantau pesanan harga grosir" },
+      ket: "Pantau pesanan. Ubah harga di menu Daftar Harga" },
     { grup: "Bengkel", id: "member", nama: "Member & Chat", ikon: "👥", url: "https://sumberabadimotor99-droid.github.io/PROMO-MEMBER/",
       ket: "Member yang sudah daftar + kirim chat WhatsApp" },
     // panel:true = halaman buatan hub sendiri (tidak membuka situs luar). tab:true = dibuka di tab baru.

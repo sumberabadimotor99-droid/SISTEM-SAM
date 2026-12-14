@@ -20,6 +20,9 @@
       <div class="wheel-wrap"><i class="ptr" aria-hidden="true"></i><canvas id="wheel" width="560" height="560" role="img" aria-label="Roda undian"></canvas></div>
       <button class="btn" id="go">Putar</button>
       <div class="result" id="res" role="status" aria-live="polite"></div>
+      <div class="rv" id="rv" role="dialog" aria-modal="true" aria-labelledby="rv-t" hidden>
+        <div class="rv-in"><small id="rv-n"></small><b id="rv-t"></b><span id="rv-h"></span><button class="btn" id="rv-next">Lanjut</button></div>
+      </div>
     </div>
     <div class="spin-side">
       <fieldset class="seg"><legend>Isi roda</legend>
@@ -82,6 +85,24 @@
     r.classList.remove("hid");
   }
 
+  // Layar hasil ala "Wrapped": blok warna penuh, nama raksasa, muncul bertahap.
+  function reveal(e, n) {
+    const rv = $("rv"), big = e.pemenang || e.hadiah;
+    rv.dataset.c = (n - 1) % 3;
+    $("rv-n").textContent = (e.pemenang ? "Pemenang ke-" : "Hadiah ke-") + n;
+    $("rv-t").textContent = big;
+    $("rv-t").className = big.length > 22 ? "s3" : big.length > 12 ? "s2" : "s1";
+    $("rv-h").textContent = e.pemenang && e.hadiah ? "Hadiah: " + e.hadiah : "";
+    rv.hidden = false;
+    // ulangi animasi tiap kali dibuka
+    rv.querySelector(".rv-in").style.animation = "none"; void rv.offsetWidth; rv.querySelector(".rv-in").style.animation = "";
+    rv.querySelectorAll(".rv-in > *").forEach(x => { x.style.animation = "none"; void x.offsetWidth; x.style.animation = ""; });
+    $("rv-next").focus();
+  }
+  const closeRv = () => { $("rv").hidden = true; $("go").focus(); };
+  $("rv-next").onclick = closeRv;
+  document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !$("rv").hidden) closeRv(); });
+
   function sync() {
     $("sp-hadiah").value = S.hadiah; $("sp-peserta").value = S.peserta; $("sp-hapus").checked = S.hapus;
     root.querySelectorAll("[name=mode]").forEach(x => x.checked = x.value === S.mode);
@@ -115,7 +136,7 @@
       draw(); // roda digambar ulang tanpa item yang sudah keluar, posisi dikembalikan
       cv.style.transform = "rotate(0deg)"; rot = 0;
       const ol = $("log"); ol.textContent = ""; S.log.forEach(x => { const li = document.createElement("li"); li.textContent = [x.pemenang, x.hadiah].filter(Boolean).join(" → ") || "-"; ol.appendChild(li); });
-      showResult(e);
+      showResult(e); reveal(e, S.log.length);
     };
     if (secs) cv.addEventListener("transitionend", done); else done();
   };

@@ -134,6 +134,28 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 .spin-act button:hover{border-color:var(--red);color:var(--red-d)}
 .log{margin:0;padding-left:26px;font-size:15px;display:flex;flex-direction:column;gap:6px}
 .log li::marker{font-family:var(--f-mono);font-weight:700;color:var(--red-d)}
+
+/* layar hasil ala Wrapped */
+.rv[hidden]{display:none}
+.rv{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;animation:rvBg .3s var(--ease) both}
+.rv[data-c="0"]{background:var(--red);color:#fff}
+.rv[data-c="1"]{background:var(--ink);color:#fff}
+.rv[data-c="2"]{background:var(--tint);color:var(--ink)}
+.rv-in{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:1100px;width:100%}
+.rv small{font-family:var(--f-mono);font-weight:700;letter-spacing:.2em;text-transform:uppercase;font-size:clamp(14px,2.4vw,22px);animation:rvUp .5s var(--ease) both}
+.rv[data-c="2"] small{color:var(--red-d)}
+.rv b{font-weight:700;line-height:1.02;overflow-wrap:anywhere;animation:rvPop .65s .3s var(--ease) both}
+.rv b.s1{font-size:clamp(56px,15vw,190px)}.rv b.s2{font-size:clamp(44px,10vw,130px)}.rv b.s3{font-size:clamp(34px,6.5vw,84px)}
+.rv span{font-size:clamp(20px,3.2vw,38px);animation:rvUp .5s 1s var(--ease) both}
+.rv .btn{width:auto;min-width:200px;margin-top:22px;padding:14px 32px;font-size:18px;animation:rvUp .4s 1.4s var(--ease) both}
+.rv[data-c="0"] .btn{background:#fff;color:var(--red-d)}
+.rv[data-c="1"] .btn{background:var(--red)}
+.rv[data-c="2"] .btn{background:var(--ink)}
+.rv .btn:hover{filter:brightness(.93)}
+@keyframes rvBg{from{opacity:0}to{opacity:1}}
+@keyframes rvUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes rvPop{from{opacity:0;transform:scale(.7) translateY(20px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.rv,.rv *{animation:none!important}}
 @media(max-width:860px){.spin{grid-template-columns:1fr}.panel{padding:18px 16px}}
 @media(prefers-reduced-motion:reduce){.wheel-wrap canvas{transition:none!important}}
 
