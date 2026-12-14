@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Promo Member</title>
+<meta name="theme-color" content="#d71920">
+<meta name="robots" content="noindex">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="firebase-config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Salinan "Nota Bengkel" terang dari Promo Member. Hanya CSS yang diubah; HTML, ID, dan logika sama. */
+:root{color-scheme:light;--bg:#f4f4f2;--paper:#fff;--ink:#1b2440;--muted:#5d6577;--line:#c9ccd4;--dot:#9aa0ae;--soft:#fbeaea;--red:#d71920;--red-d:#b8141a;--wa:#15803d;--okbg:#e6f4ea;--ok:#15803d;--mono:"Courier Prime","Courier New",monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 48px}
+.hero{background:var(--red);color:#fff;border-bottom:4px double #fff3}
+.hero .wrap{padding-top:22px;padding-bottom:22px}
+.shop{font-family:var(--mono);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:14px;margin:0}
+.date{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-top:8px}
+.big{font-family:var(--mono);font-size:clamp(64px,16vw,112px);font-weight:700;line-height:.9;letter-spacing:-.04em}
+.when{padding-bottom:6px}
+.when b{display:block;font-size:22px;line-height:1.2}
+.when span{font-size:15px}
+.note{margin-top:14px;background:#fff2;border:1px dashed #fff9;border-radius:0;padding:10px 12px;font-weight:600}
+.bar{height:10px;background:#fff3;border-radius:0;overflow:hidden;margin-top:14px;border:1px solid #fff8}
+.bar i{display:block;height:100%;width:0;background:#fff;transition:width .4s}
+.barText{font-family:var(--mono);font-size:14px;margin-top:6px}
+nav{display:flex;gap:2px;border-bottom:3px double var(--ink);margin:0 -16px 16px;padding:0 16px;position:sticky;top:0;background:var(--bg);z-index:2;overflow-x:auto;scrollbar-width:none}
+nav a{white-space:nowrap;padding:14px 10px;color:var(--muted);text-decoration:none;font-weight:600;border-bottom:4px solid transparent;margin-bottom:-3px}
+nav a.on{color:var(--ink);border-color:var(--red)}
+h2{font-size:18px;margin:24px 0 10px;padding-bottom:6px;border-bottom:2px dotted var(--dot)}
+.muted{color:var(--muted);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-bottom:2px solid var(--ink);border-radius:0;padding:10px 12px;min-height:44px}
+textarea{width:100%;min-height:150px;resize:vertical}
+button,.btn{font:inherit;font-weight:600;min-height:44px;padding:10px 16px;border-radius:0;border:1px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+button:hover,.btn:hover{background:var(--soft)}
+button:focus-visible,.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,nav a:focus-visible{outline:3px solid var(--red-d);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:var(--red-d);border-color:var(--red-d);color:#fff}
+.primary:hover{background:#9c1015}
+.wa{background:var(--wa);border-color:var(--wa);color:#fff}
+.wa:hover{background:#106631}
+.wa.done{background:var(--okbg);border-color:transparent;color:var(--ok)}
+.seg{display:flex;border:1px solid var(--ink);border-radius:0;overflow:hidden;background:var(--paper)}
+.seg button{border:0;border-radius:0;min-width:72px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--ink);color:#fff}
+.msg{white-space:pre-wrap;background:var(--paper);border:1px dashed var(--dot);border-top:3px double var(--ink);border-radius:0;padding:14px;margin:8px 0 10px}
+ul.list{list-style:none;margin:0;padding:0;background:var(--paper);border-top:3px double var(--ink)}
+ul.list li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px dotted var(--dot)}
+ul.list .who{flex:1}
+ul.list .who b{display:block;font-weight:600}
+ul.list .who span{color:var(--muted);font-family:var(--mono);font-size:14px}
+.del{border:0;background:none;color:var(--muted);min-width:44px;padding:0 8px}
+.del:hover{background:none;color:var(--red-d)}
+.del.ask{color:var(--red-d);font-weight:700}
+.grid{display:grid;gap:12px}
+label{display:grid;gap:6px;font-weight:600;font-size:14px}
+.status{font-size:13px;color:var(--muted);margin-top:24px}
+.empty{background:var(--paper);border:1px dashed var(--dot);border-radius:0;padding:16px;color:var(--muted)}
+.login{max-width:380px;margin:48px auto;padding:28px 20px;background:var(--paper);border:1px solid var(--line);border-top:4px double var(--red)}
+.login h1{font-size:26px;margin:0 0 4px}
+.login form{display:grid;gap:12px;margin-top:20px}
+.login input{width:100%}
+.login .err{color:var(--red-d);font-weight:600;min-height:1.5em;margin:0}
+.userbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:24px}
+.userbar button{min-height:36px;padding:6px 12px;font-size:14px}
+.search{width:100%;margin:4px 0 8px}
+.tag{display:inline-block;font-family:var(--mono);font-size:12px;font-weight:700;padding:2px 8px;border-radius:0;margin-left:6px;vertical-align:1px;white-space:nowrap;border:1px solid currentColor}
+.tag.in{background:var(--okbg);color:var(--ok)}
+.tag.out{background:var(--bg);color:var(--muted)}
+.box{background:var(--paper);border:1px dashed var(--dot);border-left:4px solid var(--red);border-radius:0;padding:14px;margin-top:8px}
+.box p{margin:0 0 10px}
+table.rek{width:100%;border-collapse:collapse;font-size:15px;background:var(--paper)}
+table.rek th,table.rek td{text-align:left;padding:8px 6px;border-bottom:1px dotted var(--dot);vertical-align:top}
+table.rek th{font-size:13px;color:var(--muted);font-weight:600;border-bottom:2px solid var(--ink)}
+table.rek td.num,table.rek th.num{white-space:nowrap;font-family:var(--mono)}
+table.rek tr.day td{background:var(--soft);font-weight:700;border-bottom:0}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 4px}
+.stats div{background:var(--paper);border:1px solid var(--line);border-top:3px double var(--ink);border-radius:0;padding:10px 14px;flex:1 1 120px}
+.stats b{display:block;font-family:var(--mono);font-size:26px;line-height:1.1}
+.stats span{font-size:13px;color:var(--muted)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="login" id="login" hidden>
+  <h1>Promo Member</h1>
+  <p class="muted" style="margin:0">Sumber Abadi Motor · khusus karyawan</p>
+  <form id="loginForm">
+    <label>Email<input id="lEmail" type="email" autocomplete="username" required></label>
+    <label>PIN<input id="lPin" type="password" inputmode="numeric" autocomplete="current-password" required></label>
+    <button class="primary" id="loginBtn" type="submit">Masuk</button>
+    <p class="err" id="loginMsg" role="alert"></p>
+  </form>
+  <button type="button" class="installBtn" hidden style="width:100%;margin-top:8px">📲 Pasang aplikasi di HP</button>
+</div>
+
+<div id="app" hidden>
+<header class="hero">
+  <div class="wrap">
+    <p class="shop" id="shop">Promo tanggal kembar</p>
+    <div class="date">
+      <div class="big" id="big">–</div>
+      <div class="when"><b id="count">Memuat…</b><span id="full"></span></div>
+    </div>
+    <div class="note" id="note" hidden></div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="barText" id="barText"></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav>
+    <a href="#kirim" data-tab="kirim">Kirim</a>
+    <a href="#member" data-tab="member">Member</a>
+    <a href="#riwayat" data-tab="riwayat">Riwayat</a>
+    <a href="#ultah" data-tab="ultah">Ultah 🎂</a>
+    <a href="#pengaturan" data-tab="pengaturan">Pengaturan</a>
+  </nav>
+
+  <section id="tab-kirim">
+    <div class="row">
+      <select id="promoSel" aria-label="Pilih promo"></select>
+      <div class="seg" id="seg"></div>
+    </div>
+
+    <h2>Kirim sekaligus (Siaran WhatsApp Business)</h2>
+    <div class="msg" id="umum"></div>
+    <div class="row"><button class="primary" id="copy">Salin pesan</button><span class="muted" id="copied"></span></div>
+
+    <h2>Atau satu per satu</h2>
+    <p class="muted" style="margin-top:0">Tanda "Terkirim" langsung terlihat oleh semua yang membuka halaman ini.</p>
+    <input type="search" class="search" id="qSend" placeholder="Cari nama atau nomor WA…" autocomplete="off" aria-label="Cari member">
+    <ul class="list" id="sendList"></ul>
+  </section>
+
+  <section id="tab-member" hidden>
+    <h2>Tambah member</h2>
+    <form class="row" id="addForm">
+      <input id="nNama" placeholder="Nama" style="flex:1 1 160px" autocomplete="off">
+      <input id="nNomor" placeholder="No. WA, contoh 0812…" inputmode="tel" style="flex:1 1 160px" autocomplete="off">
+      <label style="flex:1 1 160px;font-weight:600;font-size:13px;gap:2px">Tanggal lahir<input id="nLahir" type="date" max="" style="width:100%"></label>
+      <button class="primary" type="submit">Tambah</button>
+    </form>
+    <p class="muted" id="addMsg"></p>
+    <div class="row"><label class="btn" style="font-size:16px">Impor CSV dari iSeller<input type="file" id="csv" accept=".csv,.txt" hidden></label></div>
+    <p class="muted">Ekspor daftar pelanggan dari iSeller. Hanya grup "Member" yang diambil; nomor yang sudah ada tidak dobel. Member dari file ini otomatis ditandai "sudah di iSeller".</p>
+
+    <h2>Masukkan ke iSeller</h2>
+    <div class="box">
+      <p id="exInfo">Menghitung…</p>
+      <div class="row">
+        <button class="primary" id="exNew" type="button">Unduh CSV member baru</button>
+        <button id="exAll" type="button">Unduh semua member</button>
+      </div>
+      <div id="exAsk" hidden style="margin-top:12px">
+        <p id="exAskText"></p>
+        <div class="row"><button class="primary" id="exMark" type="button">✓ Sudah masuk iSeller</button><button id="exCancel" type="button">Belum</button></div>
+      </div>
+      <p class="muted" id="exMsg" style="margin:8px 0 0"></p>
+      <button id="exUndo" type="button" hidden style="margin-top:8px">Batalkan tanda barusan</button>
+      <p class="muted" style="margin:10px 0 0">Di iSeller: Pelanggan → Impor → pilih file ini. Tag "vip" ikut terisi; grup pelanggan "Member" diatur di iSeller. Salah tandai satu member? Ketuk label <b>✓ iSeller</b>-nya dua kali.</p>
+    </div>
+
+    <h2 id="memberTitle">Daftar member</h2>
+    <input type="search" class="search" id="qMember" placeholder="Cari nama atau nomor WA…" autocomplete="off" aria-label="Cari member">
+    <ul class="list" id="memberList"></ul>
+  </section>
+
+  <section id="tab-riwayat" hidden>
+    <h2>Rekap pendaftaran member</h2>
+    <div class="stats" id="rekStats"></div>
+    <input type="search" class="search" id="qRek" placeholder="Cari nama atau nomor WA…" autocomplete="off" aria-label="Cari di riwayat">
+    <p class="muted" style="margin:0 0 8px">Terbaru di atas. Jam memakai jam HP ini. Member dari iSeller memakai tanggal gabung di iSeller (tanpa jam).</p>
+    <div style="overflow-x:auto"><table class="rek">
+      <thead><tr><th class="num">Jam</th><th>Nama</th><th class="num">No. WA</th><th>iSeller</th></tr></thead>
+      <tbody id="rekBody"></tbody>
+    </table></div>
+  </section>
+
+  <section id="tab-ultah" hidden>
+    <h2>Ulang tahun member</h2>
+    <div class="stats" id="ulStats"></div>
+    <div class="row" style="margin:8px 0">
+      <div class="seg" id="ulRange">
+        <button type="button" data-r="7">7 hari</button><button type="button" data-r="30" class="on">30 hari</button><button type="button" data-r="365">Semua</button>
+      </div>
+    </div>
+    <input type="search" class="search" id="qUl" placeholder="Cari nama atau nomor WA…" autocomplete="off" aria-label="Cari ulang tahun">
+    <ul class="list" id="ulList"></ul>
+    <div id="ulIsiWrap" hidden>
+      <h2 id="ulIsiTitle">Belum ada tanggal lahir</h2>
+      <p class="muted" style="margin:0 0 4px">Isi tanggal lahirnya lalu tekan Simpan. Belum tahu? Tekan <b>Tanya WA</b> untuk menanyakannya ke member.</p>
+      <ul class="list" id="ulIsi"></ul>
+    </div>
+  </section>
+
+  <section id="tab-pengaturan" hidden>
+    <div class="grid">
+      <label>Nama toko<input id="sToko"></label>
+      <label>Diskon<input id="sDiskon"></label>
+      <label>Kirim pengingat (hari sebelum promo, pisah koma; 0 = hari H)<input id="sTahap"></label>
+      <label>Isi pesan<textarea id="sTemplate"></textarea></label>
+      <p class="muted" style="margin:0">Kode: {nama} {tanggal} {promo} {diskon} {toko} {kapan}</p>
+      <label>Pesan ucapan ulang tahun<textarea id="sUltah"></textarea></label>
+      <p class="muted" style="margin:0">Kode: {nama} {umur} {toko}</p>
+      <div class="row"><button class="primary" id="save">Simpan pengaturan</button><span class="muted" id="saveMsg"></span></div>
+    </div>
+  </section>
+
+  <div class="userbar">
+    <span class="muted">Masuk sebagai <b id="who"></b></span>
+    <span class="row" style="gap:8px"><button type="button" class="installBtn" hidden>📲 Pasang aplikasi</button><button id="logout" type="button">Keluar</button></span>
+  </div>
+  <p class="status" id="status" style="margin-top:8px">Menghubungkan data bersama…</p>
+</div>
+</div>
+
+<script>
+{
+const BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const DEF = {
+  namaToko: "Sumber Abadi Motor",
+  diskon: "diskon 5% dengan minimal pembelian Rp200.000",
+  tahap: [3, 1, 0],
+  templateUltah: "Selamat ulang tahun ke-{umur}, Kak {nama}! 🎂🎉\n\nSemoga sehat selalu, rezeki lancar, dan motornya makin awet. 🏍️\nSalam hangat dari keluarga besar {toko}. 🙏",
+  template: "Halo Kak {nama} 👋\n\n{kapan} ada PROMO {promo} di {toko}! 🎉\nKhusus member: {diskon}.\n\n📅 Berlaku tanggal {tanggal}.\nJangan sampai kelewatan ya, Kak! 🏍️"
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let db = null, canWrite = true;
+let S = {...DEF}, members = [], sent = {};
+let selPromo = null, selStage = null, unsubSent = null;
+
+const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const dayDiff = (a, b) => Math.round((b - a) / 86400000);
+const pid = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const pname = d => `${d.getMonth()+1}.${d.getMonth()+1}`;
+const full = d => `${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`;
+const stageLabel = n => n === 0 ? "Hari H" : `H-${n}`;
+const kapan = n => n === 0 ? "HARI INI" : n === 1 ? "BESOK" : `${n} hari lagi`;
+const hp = n => n.startsWith("62") ? "0" + n.slice(2) : n;
+const BLN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+const two = x => String(x).padStart(2, "0");
+const tglPendek = d => `${d.getDate()} ${BLN[d.getMonth()]} ${d.getFullYear()}`;
+const jam = d => `${two(d.getHours())}.${two(d.getMinutes())}`;
+const ddmmyyyy = d => `${two(d.getDate())}-${two(d.getMonth()+1)}-${d.getFullYear()}`;
+function parseDmy(s){ const m = String(s || "").trim().match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/); if (!m) return null; const d = new Date(+m[3], +m[2]-1, +m[1]); return isNaN(d) ? null : d; }
+/* waktu daftar: tanggal gabung iSeller (tanpa jam) kalau ada, kalau tidak waktu ditambahkan di sini */
+function daftarInfo(m){
+  const j = m.joinIseller ? parseDmy(m.joinIseller) : null;
+  if (j) return { d: j, jam: false };
+  if (m.ditambah) return { d: new Date(m.ditambah), jam: true };
+  return null;
+}
+/* tanggal lahir disimpan "YYYY-MM-DD" */
+function isoLahir(s){ s = String(s || "").trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s; const d = parseDmy(s); return d ? `${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}` : ""; }
+const lahirTeks = m => { if (!m.tglLahir) return ""; const [y, mo, d] = m.tglLahir.split("-").map(Number); return `Lahir ${d} ${BLN[mo-1]} ${y}`; };
+const daftarTeks = m => { const i = daftarInfo(m); return i ? `Daftar ${tglPendek(i.d)}${i.jam ? ", " + jam(i.d) : ""}` : ""; };
+function cocok(m, q){
+  q = q.trim().toLowerCase(); if (!q) return true;
+  if (m.nama.toLowerCase().includes(q)) return true;
+  const dg = q.replace(/\D/g, "");
+  return dg.length >= 3 && (m.nomor.includes(dg) || hp(m.nomor).includes(dg));
+}
+const isTag = m => m.diIseller ? `<span class="tag in" data-n="${esc(m.nomor)}" role="button" tabindex="0" style="cursor:pointer" title="Ketuk 2x untuk membatalkan">✓ iSeller</span>` : `<span class="tag out">belum iSeller</span>`;
+
+function promos(){
+  const t = today(), out = [];
+  for (let i = 0; i < 13 && out.length < 12; i++) {
+    const m = (t.getMonth() + i) % 12, y = t.getFullYear() + Math.floor((t.getMonth() + i) / 12);
+    const d = new Date(y, m, m + 1);
+    if (d >= t) out.push(d);
+  }
+  return out;
+}
+const curPromo = () => promos().find(d => pid(d) === selPromo) || promos()[0];
+const stages = () => [...S.tahap].sort((a, b) => b - a);
+
+function normPhone(p){
+  let s = String(p || "").replace(/\D/g, "");
+  if (s.startsWith("0")) s = "62" + s.slice(1); else if (s.startsWith("8")) s = "62" + s;
+  return s.length >= 10 && s.length <= 15 ? s : "";
+}
+const titleCase = s => String(s || "").trim().toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase());
+
+function message(nama, d, stage){
+  let t = S.template;
+  if (!nama) t = t.replace(" {nama}", "");
+  return t.replaceAll("{nama}", nama).replaceAll("{tanggal}", full(d)).replaceAll("{promo}", pname(d))
+    .replaceAll("{diskon}", S.diskon).replaceAll("{toko}", S.namaToko).replaceAll("{kapan}", kapan(stage));
+}
+const sentKey = () => `${selPromo}_${selStage}`;
+
+/* ---------- render ---------- */
+function renderHero(){
+  const t = today(), next = promos()[0], n = dayDiff(t, next);
+  $("shop").textContent = `${S.namaToko} · promo member`;
+  $("big").textContent = pname(next);
+  $("count").textContent = n === 0 ? "Hari ini promo!" : `${n} hari lagi`;
+  $("full").textContent = full(next);
+  const due = S.tahap.includes(n);
+  const later = stages().find(s => s < n);
+  const note = $("note");
+  if (due) { note.hidden = false; note.textContent = `Hari ini jadwal kirim pengingat ${stageLabel(n)}.`; }
+  else if (later !== undefined) {
+    const w = new Date(next); w.setDate(w.getDate() - later);
+    note.hidden = false; note.textContent = `Kirim berikutnya: ${stageLabel(later)} · ${w.getDate()} ${BULAN[w.getMonth()]}`;
+  } else note.hidden = true;
+}
+
+function renderControls(){
+  const list = promos(), t = today();
+  if (!selPromo) selPromo = pid(list[0]);
+  const d = curPromo(), n = dayDiff(t, d), st = stages();
+  if (selStage === null || !st.includes(selStage)) selStage = st.includes(n) ? n : (st.find(s => s <= n) ?? st[st.length - 1]);
+  $("promoSel").innerHTML = list.map(x => `<option value="${pid(x)}" ${pid(x) === selPromo ? "selected" : ""}>Promo ${pname(x)} · ${x.getDate()} ${BULAN[x.getMonth()].slice(0,3)}</option>`).join("");
+  $("seg").innerHTML = st.map(s => `<button type="button" data-s="${s}" class="${s === selStage ? "on" : ""}">${stageLabel(s)}</button>`).join("");
+}
+
+function renderSend(){
+  const d = curPromo();
+  $("umum").textContent = message("", d, selStage);
+  const done = members.filter(m => sent[m.nomor]).length;
+  $("bar").style.width = members.length ? (done / members.length * 100) + "%" : "0";
+  $("barText").textContent = `Promo ${pname(d)} · ${stageLabel(selStage)}: ${done} dari ${members.length} member sudah dikirimi`;
+  if (!members.length) { $("sendList").innerHTML = `<li class="empty">Belum ada member. Tambahkan di tab Member.</li>`; return; }
+  const list = members.filter(m => cocok(m, $("qSend").value));
+  if (!list.length) { $("sendList").innerHTML = `<li class="empty">Tidak ada member yang cocok.</li>`; return; }
+  $("sendList").innerHTML = list.map(m => {
+    const url = `https://wa.me/${m.nomor}?text=${encodeURIComponent(message(m.nama, d, selStage))}`;
+    const ok = !!sent[m.nomor];
+    return `<li><div class="who"><b>${esc(m.nama)}</b><span>${esc(hp(m.nomor))}</span></div>
+      <a class="btn wa ${ok ? "done" : ""}" href="${esc(url)}" target="_blank" rel="noopener" data-n="${esc(m.nomor)}">${ok ? "✓ Terkirim" : "Kirim WA"}</a></li>`;
+  }).join("");
+}
+
+function renderMembers(){
+  const list = members.filter(m => cocok(m, $("qMember").value));
+  $("memberTitle").textContent = list.length === members.length ? `Daftar member (${members.length})` : `Daftar member (${list.length} dari ${members.length})`;
+  $("memberList").innerHTML = !members.length ? `<li class="empty">Belum ada member.</li>`
+    : !list.length ? `<li class="empty">Tidak ada member yang cocok.</li>`
+    : list.map(m =>
+    `<li><div class="who"><b>${esc(m.nama)}${isTag(m)}</b><span>${esc(hp(m.nomor))} · ${esc(daftarTeks(m))}${m.tglLahir ? " · " + esc(lahirTeks(m)) : ""}</span></div>
+     ${canWrite ? `<button class="del" data-del="${esc(m.nomor)}" aria-label="Hapus ${esc(m.nama)}">Hapus</button>` : ""}</li>`).join("");
+  renderExport(); renderRiwayat(); renderUltah();
+}
+
+function renderExport(){
+  const baru = members.filter(m => !m.diIseller).length;
+  $("exInfo").textContent = !members.length ? "Belum ada member."
+    : baru ? `${baru} member belum masuk iSeller. Unduh CSV-nya, lalu impor di iSeller (Pelanggan → Impor).`
+    : "Semua member sudah masuk iSeller. Tidak ada yang perlu diimpor.";
+  $("exNew").disabled = !baru;
+}
+
+function renderRiwayat(){
+  const t = today(), w = new Date(t); w.setDate(w.getDate() - 6);
+  const m0 = new Date(t.getFullYear(), t.getMonth(), 1);
+  const inf = members.map(m => ({ m, i: daftarInfo(m) }));
+  const n = from => inf.filter(x => x.i && x.i.d >= from).length;
+  $("rekStats").innerHTML = [["Hari ini", n(t)], ["7 hari terakhir", n(w)], ["Bulan ini", n(m0)], ["Total member", members.length]]
+    .map(([a, b]) => `<div><b>${b}</b><span>${a}</span></div>`).join("");
+  const rows = inf.filter(x => cocok(x.m, $("qRek").value))
+    .sort((a, b) => (b.i ? +b.i.d : 0) - (a.i ? +a.i.d : 0) || (b.m.ditambah || 0) - (a.m.ditambah || 0));
+  if (!rows.length) { $("rekBody").innerHTML = `<tr><td colspan="4" class="muted">${members.length ? "Tidak ada yang cocok." : "Belum ada member."}</td></tr>`; return; }
+  let html = "", last = "";
+  for (const { m, i } of rows) {
+    const day = i ? tglPendek(i.d) : "Tanpa tanggal";
+    if (day !== last) {
+      const cnt = rows.filter(x => (x.i ? tglPendek(x.i.d) : "Tanpa tanggal") === day).length;
+      html += `<tr class="day"><td colspan="4">${esc(day)} · ${cnt} member</td></tr>`; last = day;
+    }
+    html += `<tr><td class="num">${i && i.jam ? jam(i.d) : "–"}</td><td>${esc(m.nama)}</td><td class="num">${esc(hp(m.nomor))}</td><td>${m.diIseller ? "✓" : "belum"}</td></tr>`;
+  }
+  $("rekBody").innerHTML = html;
+}
+
+function renderSettings(){
+  $("sToko").value = S.namaToko; $("sDiskon").value = S.diskon;
+  $("sTahap").value = S.tahap.join(", "); $("sTemplate").value = S.template; $("sUltah").value = S.templateUltah;
+}
+
+function renderAll(){ renderHero(); renderControls(); renderSend(); renderMembers(); }
+
+/* ---------- ulang tahun ---------- */
+let ulRange = 30, ulSent = {};
+function ultahBerikut(m){
+  if (!m.tglLahir) return null;
+  const [y, mo, d] = m.tglLahir.split("-").map(Number), t = today();
+  let tgl = new Date(t.getFullYear(), mo - 1, d);
+  if (tgl < t) tgl = new Date(t.getFullYear() + 1, mo - 1, d);
+  return { tgl, sisa: dayDiff(t, tgl), umur: tgl.getFullYear() - y };
+}
+const ulKey = (u, nomor) => `ultah_${u.tgl.getFullYear()}_${nomor}`;
+const pesanUltah = (m, u) => S.templateUltah.replaceAll("{nama}", m.nama).replaceAll("{umur}", u.umur).replaceAll("{toko}", S.namaToko);
+function renderUltah(){
+  const all = members.map(m => ({ m, u: ultahBerikut(m) })).filter(x => x.u);
+  const t = today(), c = f => all.filter(f).length;
+  $("ulStats").innerHTML = [["Hari ini", c(x => x.u.sisa === 0)], ["7 hari lagi", c(x => x.u.sisa <= 7)],
+    ["Bulan ini", c(x => x.u.tgl.getMonth() === t.getMonth() && x.u.tgl.getFullYear() === t.getFullYear())], ["Ada tgl lahir", all.length]]
+    .map(([a, b]) => `<div><b>${b}</b><span>${a}</span></div>`).join("");
+  document.querySelectorAll("#ulRange button").forEach(b => b.classList.toggle("on", +b.dataset.r === ulRange));
+  const list = all.filter(x => x.u.sisa <= ulRange && cocok(x.m, $("qUl").value)).sort((a, b) => a.u.sisa - b.u.sisa || a.m.nama.localeCompare(b.m.nama));
+  renderIsiLahir();
+  if (!list.length) { $("ulList").innerHTML = `<li class="empty">${all.length ? "Tidak ada yang berulang tahun di rentang ini." : "Belum ada member dengan tanggal lahir."}</li>`; return; }
+  $("ulList").innerHTML = list.map(({ m, u }) => {
+    const ok = !!ulSent[ulKey(u, m.nomor)];
+    const kapanU = u.sisa === 0 ? "🎂 HARI INI" : u.sisa === 1 ? "besok" : `${u.sisa} hari lagi`;
+    const url = `https://wa.me/${m.nomor}?text=${encodeURIComponent(pesanUltah(m, u))}`;
+    return `<li><div class="who"><b>${esc(m.nama)}${u.sisa === 0 ? ' <span class="tag in">hari ini</span>' : ""}</b>
+      <span>${u.tgl.getDate()} ${BLN[u.tgl.getMonth()]} · ke-${u.umur} · ${kapanU} · ${esc(hp(m.nomor))}</span></div>
+      <a class="btn wa ${ok ? "done" : ""}" href="${esc(url)}" target="_blank" rel="noopener" data-ul="${esc(ulKey(u, m.nomor))}" data-n="${esc(m.nomor)}">${ok ? "✓ Terkirim" : "Kirim ucapan"}</a></li>`;
+  }).join("");
+}
+function renderIsiLahir(){
+  const kosong = members.filter(m => !m.tglLahir && cocok(m, $("qUl").value));
+  const total = members.filter(m => !m.tglLahir).length;
+  $("ulIsiWrap").hidden = !total;
+  $("ulIsiTitle").textContent = `Belum ada tanggal lahir (${total})`;
+  const ae = document.activeElement;
+  if (ae && ae.closest && ae.closest("#ulIsi")) return; /* jangan ganggu yang sedang mengisi */
+  const maxD = pid(today());
+  $("ulIsi").innerHTML = kosong.length ? kosong.map(m => {
+    const tanya = `https://wa.me/${m.nomor}?text=${encodeURIComponent(`Halo Kak ${m.nama} 👋\nIni dari ${S.namaToko}. Boleh kami tahu tanggal lahir Kakak? Supaya kami bisa kirim ucapan dan promo spesial di hari ulang tahun Kakak. 🎂\nTerima kasih! 🙏`)}`;
+    return `<li style="flex-wrap:wrap"><div class="who" style="flex:1 1 150px"><b>${esc(m.nama)}</b><span>${esc(hp(m.nomor))}</span></div>
+      <div class="row" style="gap:6px;flex:1 1 220px;justify-content:flex-end">
+        <input type="date" max="${maxD}" data-lahir="${esc(m.nomor)}" aria-label="Tanggal lahir ${esc(m.nama)}" style="flex:1 1 140px">
+        <button type="button" class="primary" data-simpan="${esc(m.nomor)}">Simpan</button>
+        <a class="btn" href="${esc(tanya)}" target="_blank" rel="noopener">Tanya WA</a>
+      </div></li>`;
+  }).join("") : `<li class="empty">Tidak ada yang cocok.</li>`;
+}
+$("ulIsi").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-simpan]"); if (!b || !db) return;
+  const nomor = b.dataset.simpan, inp = $("ulIsi").querySelector(`input[data-lahir="${nomor}"]`);
+  const v = isoLahir(inp && inp.value);
+  if (!v || v > pid(today())) { inp && inp.focus(); b.textContent = "Isi tanggal"; setTimeout(() => b.textContent = "Simpan", 2000); return; }
+  b.disabled = true; b.textContent = "Menyimpan…";
+  try {
+    await db.collection("member").doc(nomor).set({ tglLahir: v }, { merge: true });
+    const m = members.find(x => x.nomor === nomor); if (m) m.tglLahir = v;
+    b.blur(); renderUltah(); renderMembers();
+  } catch { b.disabled = false; b.textContent = "Gagal, coba lagi"; }
+});
+$("ulRange").onclick = e => { const b = e.target.closest("button[data-r]"); if (!b) return; ulRange = +b.dataset.r; renderUltah(); };
+$("qUl").oninput = () => renderUltah();
+$("ulList").addEventListener("click", e => {
+  const a = e.target.closest("a[data-ul]"); if (!a || !db) return;
+  const key = a.dataset.ul; if (ulSent[key]) return;
+  db.collection("kirim").doc(key).set({ key: "ultah", ulKey: key, nomor: a.dataset.n, waktu: Date.now() }).catch(() => {});
+});
+function subscribeUltah(){
+  db.collection("kirim").where("key", "==", "ultah").onSnapshot(snap => {
+    ulSent = {}; snap.docs.forEach(d => { const v = d.data(); if (v && v.ulKey) ulSent[v.ulKey] = v.waktu; });
+    renderUltah();
+  }, () => {});
+}
+
+/* ---------- tabs ---------- */
+function showTab(){
+  const TABS = ["kirim","member","riwayat","ultah","pengaturan"];
+  const tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "kirim";
+  for (const s of TABS) $("tab-" + s).hidden = s !== tab;
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.tab === tab));
+}
+addEventListener("hashchange", showTab);
+
+/* ---------- data ---------- */
+function subscribeSent(){
+  if (unsubSent) unsubSent();
+  sent = {};
+  if (!db) return;
+  const key = sentKey();
+  unsubSent = db.collection("kirim").where("key", "==", key).onSnapshot(snap => {
+    if (key !== sentKey()) return;
+    sent = {}; snap.docs.forEach(d => { const v = d.data(); if (v && v.nomor) sent[v.nomor] = v.waktu; });
+    renderSend();
+  }, () => {});
+}
+
+async function start(){
+  const cfg = window.FIREBASE_CONFIG;
+  if (!window.firebase || !cfg || !cfg.projectId || cfg.projectId.startsWith("ISI_")) { $("login").hidden = false; $("loginMsg").textContent = "Halaman belum tersambung ke server. Muat ulang halaman."; return; }
+  let auth;
+  try { firebase.initializeApp(cfg); auth = firebase.auth(); }
+  catch { $("loginMsg").textContent = "Gagal menyambung ke server. Muat ulang halaman."; $("login").hidden = false; return; }
+  let started = false;
+  auth.onAuthStateChanged(u => {
+    if (!u) { if (started) { location.reload(); return; } $("app").hidden = true; $("login").hidden = false; return; }
+    $("who").textContent = u.email;
+    $("login").hidden = true; $("app").hidden = false;
+    if (!started) { started = true; startData(); }
+  });
+  $("loginForm").onsubmit = async e => {
+    e.preventDefault();
+    const email = $("lEmail").value.trim(), pin = $("lPin").value;
+    if (!email || !pin) { $("loginMsg").textContent = "Isi email dan PIN."; return; }
+    $("loginBtn").disabled = true; $("loginMsg").textContent = "Masuk…";
+    try { await auth.signInWithEmailAndPassword(email, pin); $("lPin").value = ""; $("loginMsg").textContent = ""; }
+    catch (err) {
+      const c = err && err.code || "";
+      $("loginMsg").textContent =
+        /invalid-credential|wrong-password|user-not-found|invalid-email|invalid-login/.test(c) ? "Email atau PIN salah." :
+        /too-many-requests/.test(c) ? "Terlalu banyak percobaan. Tunggu beberapa menit." :
+        /network/.test(c) ? "Tidak ada koneksi internet." :
+        /operation-not-allowed|configuration-not-found/.test(c) ? "Login email belum diaktifkan di Firebase." :
+        "Gagal masuk. Coba lagi.";
+    }
+    $("loginBtn").disabled = false;
+  };
+  $("logout").onclick = () => auth.signOut();
+}
+
+function startData(){
+  db = firebase.firestore();
+  let loaded = false;
+  const timer = setTimeout(() => { if (!loaded) $("status").textContent = "Data belum bisa dimuat. Periksa koneksi internet."; }, 10000);
+
+  db.doc("toko/pengaturan").onSnapshot(s => {
+    const v = s.exists ? s.data() : {};
+    S = { ...DEF, ...v, tahap: Array.isArray(v.tahap) && v.tahap.length ? v.tahap : DEF.tahap };
+    if (!document.activeElement || !document.activeElement.closest("#tab-pengaturan")) renderSettings();
+    renderAll();
+  }, () => {});
+
+  db.collection("member").orderBy("nama").onSnapshot(s => {
+    members = s.docs.map(d => d.data()).filter(v => v && v.nomor && v.nama);
+    loaded = true; clearTimeout(timer);
+    $("status").textContent = canWrite ? "Tersambung · perubahan langsung terlihat oleh semua yang membuka halaman ini." : "Tersambung · mode lihat saja.";
+    renderSend(); renderMembers();
+  }, () => { clearTimeout(timer); $("status").textContent = "Data bersama terputus. Muat ulang halaman nanti."; });
+
+  subscribeSent();
+  subscribeUltah();
+}
+
+/* ---------- events ---------- */
+$("promoSel").onchange = e => { selPromo = e.target.value; selStage = null; renderControls(); subscribeSent(); renderSend(); };
+$("seg").onclick = e => { const b = e.target.closest("button[data-s]"); if (!b) return; selStage = +b.dataset.s; renderControls(); subscribeSent(); renderSend(); };
+
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("umum").textContent); $("copied").textContent = "✓ Tersalin"; }
+  catch { $("copied").textContent = "Tidak bisa menyalin otomatis — blok teksnya lalu salin manual."; }
+  setTimeout(() => $("copied").textContent = "", 3000);
+};
+
+$("sendList").addEventListener("click", e => {
+  const a = e.target.closest("a[data-n]"); if (!a || !db || !canWrite) return;
+  const n = a.dataset.n, key = sentKey();
+  if (sent[n]) return;
+  db.collection("kirim").doc(`${key}_${n}`).set({ key, nomor: n, waktu: Date.now() }).catch(() => {});
+});
+
+async function addMember(nama, nomor, extra = {}){
+  const n = normPhone(nomor); nama = titleCase(nama);
+  if (!nama || !n) return "invalid";
+  if (members.some(m => m.nomor === n)) return "dup";
+  const doc = { nama, nomor: n, ditambah: Date.now(), sumber: "manual", ...extra };
+  await db.collection("member").doc(n).set(doc);
+  members.push(doc);
+  return "ok";
+}
+
+$("addForm").onsubmit = async e => {
+  e.preventDefault();
+  if (!db) return;
+  try {
+    const lahir = isoLahir($("nLahir").value);
+    const r = await addMember($("nNama").value, $("nNomor").value, lahir ? { tglLahir: lahir } : {});
+    let msg = r === "ok" ? "✓ Member ditambahkan." : r === "dup" ? "Nomor ini sudah terdaftar." : "Isi nama dan nomor WA yang benar.";
+    if (r === "dup" && lahir) {
+      const n = normPhone($("nNomor").value), m = members.find(x => x.nomor === n);
+      if (m && !m.tglLahir) { await db.collection("member").doc(n).set({ tglLahir: lahir }, { merge: true }); m.tglLahir = lahir; msg = "Nomor ini sudah terdaftar. Tanggal lahirnya sudah dilengkapi."; renderMembers(); }
+    }
+    $("addMsg").textContent = msg;
+    if (r === "ok") { $("nNama").value = ""; $("nNomor").value = ""; $("nLahir").value = ""; $("nNama").focus(); }
+  } catch { $("addMsg").textContent = "Gagal menyimpan. Coba lagi."; }
+};
+
+$("memberList").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-del]"); if (!b || !db) return;
+  if (!b.classList.contains("ask")) { b.classList.add("ask"); b.textContent = "Yakin hapus?"; setTimeout(() => { b.classList.remove("ask"); b.textContent = "Hapus"; }, 4000); return; }
+  b.disabled = true;
+  try { await db.collection("member").doc(b.dataset.del).delete(); } catch { b.disabled = false; }
+});
+
+function parseCSV(text){
+  const first = text.split(/\r?\n/)[0] || "";
+  const sep = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ";" : ",";
+  const rows = []; let row = [], cur = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i+1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === sep) { row.push(cur); cur = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i+1] === "\n") i++; row.push(cur); rows.push(row); row = []; cur = ""; }
+    else cur += c;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim()));
+}
+
+$("csv").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f || !db) return;
+  const rows = parseCSV((await f.text()).replace(/^\uFEFF/, ""));
+  const head = (rows[0] || []).map(h => h.toLowerCase().trim());
+  const fi = head.indexOf("first name"), li = head.indexOf("last name");
+  const gi = head.findIndex(h => h.includes("group"));
+  const ni = fi >= 0 ? fi : head.findIndex(h => /(nama|name)/.test(h) && !/(group|last)/.test(h));
+  const pi = head.findIndex(h => /(nomor telepon|phone|telepon|telp|handphone|mobile|whatsapp)/.test(h));
+  if (ni < 0 || pi < 0) { $("addMsg").textContent = "Kolom nama atau nomor HP tidak ditemukan di file ini."; return; }
+  const ji = head.findIndex(h => /join/.test(h));
+  const bi = head.findIndex(h => /(birthday|lahir)/.test(h));
+  let ok = 0, dup = 0, bad = 0, tandai = 0;
+  $("addMsg").textContent = "Mengimpor…";
+  for (const r of rows.slice(1)) {
+    if (gi >= 0 && !/member/i.test(r[gi] || "")) continue;
+    const nama = [r[ni], li >= 0 && fi >= 0 ? r[li] : ""].filter(x => x && x.trim()).join(" ");
+    const join = ji >= 0 && parseDmy(r[ji]) ? r[ji].trim() : "";
+    const lahir = bi >= 0 ? isoLahir(r[bi]) : "";
+    const extra = { sumber: "iseller", diIseller: Date.now(), ...(join ? { joinIseller: join } : {}), ...(lahir ? { tglLahir: lahir } : {}) };
+    try {
+      const res = await addMember(nama, r[pi], extra);
+      if (res === "ok") ok++;
+      else if (res === "dup") {
+        dup++;
+        const n = normPhone(r[pi]), m = members.find(x => x.nomor === n);
+        if (m && (!m.diIseller || (join && !m.joinIseller) || (lahir && !m.tglLahir))) {
+          const upd = { diIseller: m.diIseller || Date.now(), ...(join && !m.joinIseller ? { joinIseller: join } : {}), ...(lahir && !m.tglLahir ? { tglLahir: lahir } : {}) };
+          await db.collection("member").doc(n).set(upd, { merge: true });
+          Object.assign(m, upd); tandai++;
+        }
+      } else bad++;
+    } catch { bad++; }
+  }
+  $("addMsg").textContent = `Impor selesai: ${ok} member baru, ${dup} sudah ada${tandai ? ` (${tandai} ditandai sudah di iSeller)` : ""}, ${bad} dilewati.`;
+  renderMembers();
+};
+
+/* ---------- ekspor ke iSeller ---------- */
+/* format sesuai template Impor Pelanggan iSeller */
+const IS_HEAD = ["Id","First Name","Last Name","Email","Gender","Birthday","Phone","Address","Address2","Zip","City","State","Country code","tags"];
+const csvCell = v => /[",\n;]/.test(String(v)) && !/^[a-z]+;$/i.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
+function isRow(m){
+  const parts = m.nama.trim().split(/\s+/), first = parts.shift() || "", last = parts.join(" ");
+  const v = { "Id": `member-${hp(m.nomor)}`, "First Name": first, "Last Name": last, "Birthday": m.tglLahir || "", "Phone": hp(m.nomor), "Country code": "ID", "tags": "vip;" };
+  return IS_HEAD.map(h => csvCell(v[h] ?? "")).join(",");
+}
+let exPending = [];
+function unduh(list, nama){
+  const text = IS_HEAD.join(",") + "\n" + list.map(isRow).join("\n") + "\n";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+  a.download = nama; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function mulaiEkspor(list, label){
+  if (!list.length) return;
+  const t = new Date();
+  unduh(list, `member-iseller-${label}-${t.getFullYear()}${two(t.getMonth()+1)}${two(t.getDate())}-${two(t.getHours())}${two(t.getMinutes())}.csv`);
+  exPending = list.filter(m => !m.diIseller).map(m => m.nomor);
+  $("exMsg").textContent = `File berisi ${list.length} member sudah diunduh.`;
+  if (exPending.length) { $("exAskText").textContent = `Setelah berhasil di-import di iSeller, tandai ${exPending.length} member ini sebagai sudah masuk supaya tidak ikut lagi di ekspor berikutnya.`; $("exAsk").hidden = false; }
+  else $("exAsk").hidden = true;
+}
+$("exNew").onclick = () => mulaiEkspor(members.filter(m => !m.diIseller), "baru");
+$("exAll").onclick = () => mulaiEkspor(members, "semua");
+$("exCancel").onclick = () => { exPending = []; $("exAsk").hidden = true; $("exMsg").textContent = "Tidak ditandai. Member itu tetap ikut di ekspor berikutnya."; };
+$("exMark").onclick = async () => {
+  if (!db || !exPending.length) return;
+  $("exMark").disabled = true; let n = 0;
+  const now = Date.now();
+  for (const nomor of exPending) {
+    try { await db.collection("member").doc(nomor).set({ diIseller: now }, { merge: true }); n++; } catch {}
+  }
+  exLast = exPending; exPending = []; $("exAsk").hidden = true; $("exMark").disabled = false;
+  $("exMsg").textContent = `✓ ${n} member ditandai sudah masuk iSeller.`;
+  $("exUndo").hidden = false;
+};
+let exLast = [];
+$("exUndo").onclick = async () => {
+  if (!db || !exLast.length) return;
+  $("exUndo").disabled = true; let n = 0;
+  for (const nomor of exLast) { try { await db.collection("member").doc(nomor).set({ diIseller: null }, { merge: true }); n++; } catch {} }
+  exLast = []; $("exUndo").hidden = true; $("exUndo").disabled = false;
+  $("exMsg").textContent = `Tanda dibatalkan untuk ${n} member. Mereka akan ikut lagi di ekspor berikutnya.`;
+};
+/* batalkan tanda iSeller satu member: ketuk label ✓ iSeller di daftar member */
+$("memberList").addEventListener("click", async e => {
+  const t = e.target.closest(".tag.in[data-n]"); if (!t || !db) return;
+  if (!t.classList.contains("ask")) { t.classList.add("ask"); t.textContent = "Batalkan ✓?"; setTimeout(() => { t.classList.remove("ask"); t.textContent = "✓ iSeller"; }, 4000); return; }
+  try { await db.collection("member").doc(t.dataset.n).set({ diIseller: null }, { merge: true }); } catch {}
+});
+
+/* ---------- pencarian ---------- */
+$("qSend").oninput = () => renderSend();
+$("qMember").oninput = () => renderMembers();
+$("qRek").oninput = () => renderRiwayat();
+
+$("save").onclick = async () => {
+  if (!db) return;
+  const tahap = [...new Set($("sTahap").value.split(/[,\s]+/).map(Number).filter(n => Number.isInteger(n) && n >= 0 && n <= 30))];
+  const v = { namaToko: $("sToko").value.trim() || DEF.namaToko, diskon: $("sDiskon").value.trim() || DEF.diskon,
+              tahap: tahap.length ? tahap : DEF.tahap, template: $("sTemplate").value || DEF.template,
+              templateUltah: $("sUltah").value || DEF.templateUltah };
+  $("save").disabled = true;
+  try { await db.doc("toko/pengaturan").set(v); $("saveMsg").textContent = "✓ Tersimpan untuk semua."; }
+  catch { $("saveMsg").textContent = "Gagal menyimpan."; }
+  $("save").disabled = false;
+  setTimeout(() => $("saveMsg").textContent = "", 3000);
+};
+
+/* ---------- pasang sebagai aplikasi ---------- */
+let installEvt = null;
+const installBtns = () => document.querySelectorAll(".installBtn");
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; installBtns().forEach(b => b.hidden = false); });
+addEventListener("appinstalled", () => { installEvt = null; installBtns().forEach(b => b.hidden = true); });
+installBtns().forEach(b => b.onclick = async () => {
+  if (!installEvt) return;
+  installEvt.prompt();
+  try { await installEvt.userChoice; } catch {}
+  installEvt = null; installBtns().forEach(x => x.hidden = true);
+});
+
+$("nLahir").max = pid(today());
+showTab();
+renderSettings();
+renderAll();
+start();
+}
+</script>
+</body>
+</html>
