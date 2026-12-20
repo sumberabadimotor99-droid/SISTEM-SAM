@@ -32,8 +32,13 @@ if (!window.HubSync) {
     const [em, pw] = f.querySelectorAll("input"); f.querySelector("button").disabled = true;
     // Firebase butuh format email: username "karyawan" otomatis jadi "karyawan@sam.local"
     const u = em.value.trim().toLowerCase().replace(/\s+/g, ""), mail = u.includes("@") ? u : u + "@sam.local";
-    try { await signInWithEmailAndPassword(auth, mail, pw.value); }
-    catch (er) { S.msg = /invalid|wrong|user-not|credential/.test(er.code || "") ? "Username atau password salah" : "Gagal masuk. Cek koneksi."; S.state = "out"; delete document.querySelector("[data-sync]").dataset.k; emit(); }
+    const tryIn = p => signInWithEmailAndPassword(auth, mail, p);
+    try { try { await tryIn(pw.value); } catch (e1) { if (pw.value !== pw.value.trim() && pw.value.trim()) await tryIn(pw.value.trim()); else throw e1; } }
+    catch (er) {
+      const c = String(er.code || "").replace("auth/", "");
+      const kind = /invalid-credential|wrong-password|user-not-found|invalid-login/.test(c) ? "Username atau password salah" : /too-many/.test(c) ? "Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi" : /network/.test(c) ? "Gagal masuk. Cek koneksi internet" : /invalid-email/.test(c) ? "Username tidak valid" : /operation-not-allowed/.test(c) ? "Login email/password belum diaktifkan di Firebase" : /user-disabled/.test(c) ? "Akun ini dinonaktifkan di Firebase" : "Gagal masuk";
+      S.msg = kind + " (mencoba: " + mail + (c ? ", kode: " + c : "") + ")"; S.state = "out"; delete document.querySelector("[data-sync]").dataset.k; emit();
+    }
   });
   document.addEventListener("click", e => { if (e.target.closest("[data-sync-out]")) signOut(auth); });
   document.addEventListener("change", e => { const c = e.target.closest("[data-sync-show]"); if (c) c.closest("form").querySelector("input[placeholder=Password]").type = c.checked ? "text" : "password"; });
