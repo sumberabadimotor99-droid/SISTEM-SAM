@@ -89,6 +89,7 @@
     <section class="tw-box">
       <h3 class="sec">3. Daftar bengkel <span id="tw-cnt"></span></h3>
       <div class="tw-up" id="tw-up" hidden></div>
+      <div class="tw-nextbox"><button class="btn tw-next" id="tw-next" type="button"></button><small id="tw-nexti"></small></div>
       <div class="tw-tools"><div class="tw-tabs" role="tablist" id="tw-tabs"></div><select id="tw-wf" aria-label="Filter daerah"></select><input id="tw-q" type="search" placeholder="Cari nama atau nomor" aria-label="Cari"></div>
       <div class="tw-bulk"><label for="tw-wset">Atur daerah untuk yang tampil:</label><select id="tw-wset"></select><button id="tw-wapply" type="button">Terapkan</button></div>
       <div class="tw-pg" id="tw-pg1"></div>
@@ -130,6 +131,10 @@
     const rows = S.rows.map(r => ({ r })).filter(({ r }) => (S.filter === "semua" || r.status === S.filter) && (S.fw === "semua" || (r.wil || "") === S.fw) && (!q || (r.nama || "").toLowerCase().includes(q) || (qd && r.no.includes(qd))));
     const ul = $("tw-list"); ul.textContent = "";
     if (!rows.length) ul.appendChild(el("li", "tw-empty", S.rows.length ? "Tidak ada yang cocok." : "Daftar masih kosong. Tempel nomor di langkah 2."));
+    const nextOne = () => S.rows.find(r => r.status === "belum" && (S.fw === "semua" || (r.wil || "") === S.fw));
+    const left = S.rows.filter(r => r.status === "belum" && (S.fw === "semua" || (r.wil || "") === S.fw)).length, nx = nextOne(), nb = $("tw-next");
+    nb.disabled = !nx; nb.textContent = nx ? "Kirim berikutnya: " + (nx.nama || fmt(nx.no)) : "Semua sudah dihubungi";
+    $("tw-nexti").textContent = nx ? "Sisa " + left + " yang belum dihubungi" + (S.fw === "semua" ? "" : " di " + (S.fw || "daerah yang belum diatur")) + ". WhatsApp terbuka dengan pesan terisi, Bapak tinggal menekan kirim." : "";
     const PER = 50, pages = Math.max(1, Math.ceil(rows.length / PER));
     if (S.page >= pages) S.page = pages - 1; if (S.page < 0) S.page = 0;
     const from = S.page * PER;
@@ -221,6 +226,11 @@
     pending = check(it); renderReport();
   };
   resetGrid();
+  $("tw-next").onclick = () => {
+    const r = S.rows.find(x => x.status === "belum" && (S.fw === "semua" || (x.wil || "") === S.fw)); if (!r) return;
+    const a = el("a"); a.href = "https://wa.me/" + r.no + "?text=" + encodeURIComponent(msgFor(r.nama)); a.target = "_blank"; a.rel = "noopener"; a.click();
+    r.status = "dikirim"; r.tgl = new Date().toLocaleDateString("id-ID"); persistRow(r); renderList();
+  };
   $("tw-q").oninput = e => { S.q = e.target.value; S.page = 0; renderList(); };
   const fillWil = (sel, first) => { [[first[0], first[1]], ...WIL.map(w => [w, w])].forEach(([k, n]) => { const o = el("option", "", n); o.value = k; sel.appendChild(o); }); };
   fillWil($("tw-wnew"), ["", "Belum diatur"]); $("tw-wnew").value = wilNew(); $("tw-wnew").onchange = e => localStorage.setItem(wilNewKey, e.target.value);
