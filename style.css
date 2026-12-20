@@ -290,3 +290,10 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 .tw-rmbad{margin:8px 8px 0 0;min-height:44px;padding:8px 16px;border:1px solid var(--red-d);border-radius:var(--r);background:var(--paper);color:var(--red-d);font-weight:700}
 .tw-rmbad:hover{background:var(--tint)}
 .sync-err{margin:6px 0 0;padding:8px 12px;border-radius:var(--r);background:var(--tint);border:1px solid var(--tint-b);color:var(--red-d);font-size:14px;font-weight:600}
+.tw-wnew{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0;font-weight:600}
+.tw-wnew select,#tw-wf,#tw-wset{min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);font:inherit;font-size:14px;color:var(--ink)}
+.tw-bulk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px;font-size:14px;color:var(--mut)}
+.tw-bulk button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);font-weight:600}
+.tw-bulk button:hover{border-color:var(--red);color:var(--red-d)}
+.tw-row{grid-template-columns:1fr auto auto auto auto}
+@media(max-width:860px){.tw-row{grid-template-columns:1fr 1fr}.tw-row .who{grid-column:1/-1}}

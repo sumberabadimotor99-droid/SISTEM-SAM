@@ -6,15 +6,17 @@
   const KEY = "sam_tawar_v1";
   const ST = { belum: "Belum dihubungi", dikirim: "Sudah dikirim", membalas: "Membalas", lewati: "Tidak perlu" };
   const DEF_MSG = "Halo {nama}, kami Sumber Abadi Motor. Kami menyediakan sparepart dan variasi motor dengan harga grosir untuk bengkel. Kalau berminat, kami kirimkan daftar harganya. Terima kasih.";
-  let S = { msg: DEF_MSG, rows: [], filter: "semua", q: "" };
+  const WIL = ["Kalimantan Timur", "Kalimantan Tengah", "Kalimantan Barat", "Kalimantan Selatan", "Kalimantan Utara"];
+  const wilNewKey = "sam_tawar_wil", wilNew = () => { const v = localStorage.getItem(wilNewKey) || ""; return WIL.includes(v) ? v : ""; };
+  let S = { msg: DEF_MSG, rows: [], filter: "semua", q: "", fw: "semua" };
   try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch {}
   let synced = false, unsubs = [], localBackup = [], upDone = false, msgTimer = 0;
   const useSync = () => synced && window.HubSync && window.HubSync.state === "on";
   // Mode bersama (Firebase): daftar & status dibaca/ditulis per nomor, jadi dua karyawan yang mengubah baris berbeda tidak saling menimpa.
   const save = () => { if (!useSync()) localStorage.setItem(KEY, JSON.stringify({ msg: S.msg, rows: S.rows })); };
-  const persistRow = r => { if (useSync()) window.HubSync.setDoc("tawar/" + r.no, { nama: r.nama || "", no: r.no, status: r.status, tgl: r.tgl || "", t: r.t || Date.now() }); else save(); };
+  const persistRow = r => { if (useSync()) window.HubSync.setDoc("tawar/" + r.no, { nama: r.nama || "", no: r.no, status: r.status, tgl: r.tgl || "", wil: r.wil || "", t: r.t || Date.now() }); else save(); };
   const removeRow = r => { if (useSync()) window.HubSync.delDoc("tawar/" + r.no); else { const i = S.rows.indexOf(r); if (i > -1) S.rows.splice(i, 1); save(); } };
-  const addRows = list => { const now = Date.now(), items = list.map((r, k) => ({ nama: r.nama || "", no: r.no, status: r.status, tgl: "", t: now + k }));
+  const addRows = list => { const now = Date.now(), items = list.map((r, k) => ({ nama: r.nama || "", no: r.no, status: r.status, tgl: "", wil: r.wil || wilNew(), t: now + k }));
     if (useSync()) window.HubSync.batchSet("tawar", items.map(x => ({ id: x.no, data: x }))); else { S.rows.push(...items); save(); } };
   const clearRows = () => { if (useSync()) window.HubSync.batchDel("tawar", S.rows.map(r => r.no)); else { S.rows = []; save(); } };
   let pending = null; // hasil "Cek dulu"
@@ -27,7 +29,7 @@
   // Satu baris -> {nama, no, status}. Menerima: "Nama, 0812...", "0812...", "Nama;0812;sudah" dan lainnya.
   function parseLine(line) {
     const parts = line.split(/[,;\t|>\u2192]/).map(x => x.replace(/^["'\s]+|["'\s]+$/g, "")).filter(Boolean);
-    let no = "", nama = "", status = "belum";
+    let no = "", nama = "", status = "belum", wil = "";
     const rest = [];
     for (const p of parts) {
       const digits = p.replace(/\D/g, "");
@@ -37,9 +39,10 @@
     if (!no) { const m = line.match(/\+?\d[\d\s\-().]{7,}\d/); if (m) { no = m[0]; rest.length = 0; const r = line.replace(m[0], "").replace(/[,;\t|"]/g, " ").trim(); if (r) rest.push(r); } }
     for (const p of rest) {
       const k = Object.keys(ST).find(k => ST[k].toLowerCase() === p.toLowerCase() || k === p.toLowerCase());
-      if (k) status = k; else if (!nama) nama = p;
+      const w = WIL.find(x => x.toLowerCase() === p.toLowerCase());
+      if (w) wil = w; else if (k) status = k; else if (!nama) nama = p;
     }
-    return { nama, raw: no, no: norm(no), status };
+    return { nama, raw: no, no: norm(no), status, wil };
   }
   // Baris judul (nama,nomor,status) dilewati
   const isHeader = l => /^["\s]*nama["\s]*[,;\t|]/i.test(l) && /nomor|no\.?|hp|wa/i.test(l);
@@ -52,12 +55,12 @@
       if (!okNo(no)) res.salah.push((it.nama ? it.nama + " - " : "") + (it.raw || "nomor kosong"));
       else if (have.has(no)) res.ada.push({ nama: it.nama, no, status: it.status, lama: have.get(no) });
       else if (seen.has(no)) res.dobel.push({ nama: it.nama, no });
-      else { seen.add(no); res.baru.push({ nama: it.nama, no, status: it.status }); }
+      else { seen.add(no); res.baru.push({ nama: it.nama, no, status: it.status, wil: it.wil || "" }); }
     });
     return res;
   }
   // baris teks bebas (dari file / tempelan) -> item
-  const itemsFromText = text => text.split("\n").map(x => x.trim()).filter(x => x && !isHeader(x)).map(l => { const r = parseLine(l); return { nama: r.nama, raw: r.raw || "", status: r.status }; });
+  const itemsFromText = text => text.split("\n").map(x => x.trim()).filter(x => x && !isHeader(x)).map(l => { const r = parseLine(l); return { nama: r.nama, raw: r.raw || "", status: r.status, wil: r.wil || "" }; });
 
   root.innerHTML = `
   <div class="tw">
@@ -71,6 +74,7 @@
     <section class="tw-box">
       <h3 class="sec">2. Masukkan nomor bengkel</h3>
       <p class="tw-hint">Satu toko = satu baris. Nama di kolom kiri, nomor di kolom kanan. Bisa tempel banyak sekaligus, misalnya <code>sumber abadi &gt; 082225238243</code> per baris, atau salin dua kolom dari Excel / Google Sheets.</p>
+      <label class="tw-wnew" for="tw-wnew">Daerah untuk nomor yang ditambahkan <select id="tw-wnew"></select></label>
       <div class="tw-selbar" id="tw-selbar">
         <button id="tw-all" type="button">Pilih semua</button>
         <button id="tw-none" type="button">Batal pilih</button>
@@ -85,7 +89,8 @@
     <section class="tw-box">
       <h3 class="sec">3. Daftar bengkel <span id="tw-cnt"></span></h3>
       <div class="tw-up" id="tw-up" hidden></div>
-      <div class="tw-tools"><div class="tw-tabs" role="tablist" id="tw-tabs"></div><input id="tw-q" type="search" placeholder="Cari nama atau nomor" aria-label="Cari"></div>
+      <div class="tw-tools"><div class="tw-tabs" role="tablist" id="tw-tabs"></div><select id="tw-wf" aria-label="Filter daerah"></select><input id="tw-q" type="search" placeholder="Cari nama atau nomor" aria-label="Cari"></div>
+      <div class="tw-bulk"><label for="tw-wset">Atur daerah untuk yang tampil:</label><select id="tw-wset"></select><button id="tw-wapply" type="button">Terapkan</button></div>
       <ul class="tw-list" id="tw-list"></ul>
       <div class="tw-act"><button id="tw-exp">Ekspor CSV (cadangan)</button><button id="tw-clear">Hapus semua</button></div>
       <small>Daftar tersimpan di browser perangkat ini saja. Ekspor CSV untuk cadangan atau untuk membukanya di perangkat lain (lewat "Ambil dari file").</small>
@@ -109,7 +114,7 @@
     const det = (title, arr) => { if (!arr.length) return; const d = el("details"); d.appendChild(el("summary", "", title + " (" + arr.length + ")")); const u = el("ul", "tw-mini"); arr.slice(0, 50).forEach(x => u.appendChild(el("li", "", typeof x === "string" ? x : (x.nama ? x.nama + " - " : "") + fmt(x.no) + (x.lama ? " (di daftar: " + (x.lama.nama || "tanpa nama") + ", " + ST[x.lama.status] + ")" : "")))); d.appendChild(u); box.appendChild(d); };
     det("Sudah ada di daftar", p.ada); det("Tidak valid, perlu dicek", p.salah); det("Dobel", p.dobel);
     if (p.salah.length) { const d = el("button", "tw-rmbad", "Hapus " + p.salah.length + " baris tidak valid dari tabel"); d.onclick = () => { removeBad(); }; box.appendChild(d); }
-    if (p.baru.length) { const b = el("button", "btn", "Tambahkan " + p.baru.length + " yang baru"); b.onclick = () => { addRows(p.baru); pending = null; resetGrid(); renderReport(); renderList(); }; box.appendChild(b); }
+    if (p.baru.length) { const b = el("button", "btn", "Tambahkan " + p.baru.length + " yang baru"); b.onclick = () => { addRows(p.baru); S.fw = "semua"; S.filter = "semua"; pending = null; resetGrid(); renderReport(); renderList(); }; box.appendChild(b); }
   }
 
   function renderList() {
@@ -118,12 +123,17 @@
     [["semua", "Semua"], ...Object.entries(ST)].forEach(([k, t]) => { const b = el("button", S.filter === k ? "on" : "", t + " " + counts[k]); b.setAttribute("role", "tab"); b.setAttribute("aria-selected", S.filter === k); b.onclick = () => { S.filter = k; renderList(); }; tabs.appendChild(b); });
     $("tw-cnt").textContent = counts.belum ? "(" + counts.belum + " belum dihubungi)" : S.rows.length ? "(semua sudah dihubungi)" : "";
     const q = S.q.trim().toLowerCase(), qd = q.replace(/\D/g, "");
-    const rows = S.rows.map(r => ({ r })).filter(({ r }) => (S.filter === "semua" || r.status === S.filter) && (!q || (r.nama || "").toLowerCase().includes(q) || (qd && r.no.includes(qd))));
+    const wc = { semua: S.rows.length, "": S.rows.filter(r => !r.wil).length }; WIL.forEach(w => wc[w] = S.rows.filter(r => r.wil === w).length);
+    const wf = $("tw-wf"); wf.textContent = ""; [["semua", "Semua daerah"], ...WIL.map(w => [w, w]), ["", "Belum diatur"]].forEach(([k, n]) => { const o = el("option", "", n + " (" + wc[k] + ")"); o.value = k; wf.appendChild(o); }); wf.value = S.fw;
+    const rows = S.rows.map(r => ({ r })).filter(({ r }) => (S.filter === "semua" || r.status === S.filter) && (S.fw === "semua" || (r.wil || "") === S.fw) && (!q || (r.nama || "").toLowerCase().includes(q) || (qd && r.no.includes(qd))));
     const ul = $("tw-list"); ul.textContent = "";
     if (!rows.length) ul.appendChild(el("li", "tw-empty", S.rows.length ? "Tidak ada yang cocok." : "Daftar masih kosong. Tempel nomor di langkah 2."));
     rows.slice(0, 300).forEach(({ r }) => {
       const li = el("li", "tw-row s-" + r.status), who = el("div", "who");
-      who.append(el("b", "", r.nama || "Tanpa nama"), el("span", "", fmt(r.no) + (r.tgl && r.status === "dikirim" ? "  ·  dikirim " + r.tgl : "")));
+      who.append(el("b", "", r.nama || "Tanpa nama"), el("span", "", fmt(r.no) + (r.wil ? "  ·  " + r.wil : "") + (r.tgl && r.status === "dikirim" ? "  ·  dikirim " + r.tgl : "")));
+      const sw = el("select"); sw.setAttribute("aria-label", "Daerah " + (r.nama || r.no));
+      [["", "Daerah?"], ...WIL.map(w => [w, w])].forEach(([k, n]) => { const o = el("option", "", n); o.value = k; o.selected = k === (r.wil || ""); sw.appendChild(o); });
+      sw.onchange = () => { r.wil = sw.value; persistRow(r); renderList(); };
       const sel = el("select"); sel.setAttribute("aria-label", "Status " + (r.nama || r.no));
       Object.entries(ST).forEach(([k, t]) => { const o = el("option", "", t); o.value = k; o.selected = k === r.status; sel.appendChild(o); });
       sel.onchange = () => { r.status = sel.value; if (r.status === "dikirim" && !r.tgl) r.tgl = new Date().toLocaleDateString("id-ID"); persistRow(r); renderList(); };
@@ -131,7 +141,7 @@
       a.onclick = () => { if (r.status === "belum") { r.status = "dikirim"; r.tgl = new Date().toLocaleDateString("id-ID"); persistRow(r); setTimeout(renderList, 400); } };
       const del = el("button", "del", "Hapus"); del.setAttribute("aria-label", "Hapus " + (r.nama || r.no));
       del.onclick = () => { if (confirm("Hapus " + (r.nama || fmt(r.no)) + " dari daftar?")) { removeRow(r); renderList(); } };
-      li.append(who, sel, a, del); ul.appendChild(li);
+      li.append(who, sel, sw, a, del); ul.appendChild(li);
     });
     if (rows.length > 300) ul.appendChild(el("li", "tw-empty", "Menampilkan 300 pertama dari " + rows.length + ". Pakai pencarian atau filter untuk mempersempit."));
   }
@@ -167,9 +177,9 @@
   $("tw-delsel").onclick = () => { rowsEls().forEach(r => { if (r.querySelector(".pk input").checked) r.remove(); }); keepMin(); lastPick = -1; updSel(); pending = null; renderReport(); };
   $("tw-empty").onclick = () => { const filled = itemsFromGrid().length; if (!filled || filled < 4 || confirm("Kosongkan semua " + filled + " baris yang sudah diisi? Yang sudah masuk Daftar bengkel (langkah 3) tidak ikut terhapus.")) { resetGrid(); pending = null; renderReport(); } };
   function fillFrom(start, items) {
-    items.forEach((it, k) => { while (rowsEls().length <= start + k) addRow(); const r = rowsEls()[start + k]; if (it.nama != null) r.querySelector(".nm").value = it.nama; if (it.raw != null) r.querySelector(".no").value = it.raw; });
+    items.forEach((it, k) => { while (rowsEls().length <= start + k) addRow(); const r = rowsEls()[start + k]; if (it.nama != null) r.querySelector(".nm").value = it.nama; if (it.raw != null) r.querySelector(".no").value = it.raw; r.dataset.wil = it.wil || ""; });
   }
-  const itemsFromGrid = () => rowsEls().map(r => ({ nama: r.querySelector(".nm").value.trim(), raw: r.querySelector(".no").value.trim(), status: "belum" })).filter(x => x.nama || x.raw);
+  const itemsFromGrid = () => rowsEls().map(r => ({ nama: r.querySelector(".nm").value.trim(), raw: r.querySelector(".no").value.trim(), status: "belum", wil: r.dataset.wil || "" })).filter(x => x.nama || x.raw);
   grid.addEventListener("paste", e => {
     const t = e.clipboardData.getData("text"), inp = e.target;
     if (!inp.matches("input") || !/[\n\t>\u2192]/.test(t.trim())) return; // tempelan satu baris biasa: biarkan normal
@@ -196,9 +206,22 @@
   };
   resetGrid();
   $("tw-q").oninput = e => { S.q = e.target.value; renderList(); };
+  const fillWil = (sel, first) => { [[first[0], first[1]], ...WIL.map(w => [w, w])].forEach(([k, n]) => { const o = el("option", "", n); o.value = k; sel.appendChild(o); }); };
+  fillWil($("tw-wnew"), ["", "Belum diatur"]); $("tw-wnew").value = wilNew(); $("tw-wnew").onchange = e => localStorage.setItem(wilNewKey, e.target.value);
+  fillWil($("tw-wset"), ["", "Belum diatur"]);
+  $("tw-wf").onchange = e => { S.fw = e.target.value; renderList(); };
+  $("tw-wapply").onclick = () => {
+    const q = S.q.trim().toLowerCase(), qd = q.replace(/\D/g, "");
+    const list = S.rows.filter(r => (S.filter === "semua" || r.status === S.filter) && (S.fw === "semua" || (r.wil || "") === S.fw) && (!q || (r.nama || "").toLowerCase().includes(q) || (qd && r.no.includes(qd))));
+    const w = $("tw-wset").value; if (!list.length) return;
+    if (!confirm("Ubah daerah " + list.length + " bengkel yang tampil menjadi \"" + (w || "Belum diatur") + "\"?")) return;
+    list.forEach(r => r.wil = w);
+    if (useSync()) window.HubSync.batchSet("tawar", list.map(r => ({ id: r.no, data: { wil: w } }))); else save();
+    renderList();
+  };
   $("tw-exp").onclick = () => {
     const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
-    const csv = "nama,nomor,status\n" + S.rows.map(r => [q(r.nama), q(r.no), q(ST[r.status])].join(",")).join("\n");
+    const csv = "nama,nomor,status,daerah\n" + S.rows.map(r => [q(r.nama), q(r.no), q(ST[r.status]), q(r.wil || "")].join(",")).join("\n");
     const a = el("a"); a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv" })); a.download = "daftar-bengkel.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
   $("tw-clear").onclick = () => { if (S.rows.length && confirm("Hapus SEMUA " + S.rows.length + " nomor dari daftar? Ekspor CSV dulu kalau perlu cadangan.")) { clearRows(); renderList(); } };
@@ -211,13 +234,13 @@
     box.hidden = false; box.textContent = "";
     box.append(el("span", "", "Ada " + local.length + " nomor tersimpan di browser ini yang belum ada di penyimpanan bersama. "));
     const b = el("button", "btn", "Unggah " + local.length + " nomor");
-    b.onclick = async () => { b.disabled = true; await window.HubSync.batchSet("tawar", local.map((r, k) => ({ id: r.no, data: { nama: r.nama || "", no: r.no, status: r.status || "belum", tgl: r.tgl || "", t: Date.now() + k } }))); upDone = true; localStorage.setItem(KEY, JSON.stringify({ msg: S.msg, rows: [] })); localBackup = []; offerUpload(); };
+    b.onclick = async () => { b.disabled = true; await window.HubSync.batchSet("tawar", local.map((r, k) => ({ id: r.no, data: { nama: r.nama || "", no: r.no, status: r.status || "belum", tgl: r.tgl || "", wil: r.wil || "", t: Date.now() + k } }))); upDone = true; localStorage.setItem(KEY, JSON.stringify({ msg: S.msg, rows: [] })); localBackup = []; offerUpload(); };
     box.appendChild(b);
   }
   function startSync() {
     if (synced) return; synced = true; upDone = false; localBackup = S.rows.slice();
     unsubs.push(window.HubSync.watchCol("tawar", docs => {
-      S.rows = docs.map(d => ({ nama: d.nama || "", no: d.no || d.id, status: ST[d.status] ? d.status : "belum", tgl: d.tgl || "", t: d.t || 0 })).sort((a, b) => a.t - b.t);
+      S.rows = docs.map(d => ({ nama: d.nama || "", no: d.no || d.id, status: ST[d.status] ? d.status : "belum", tgl: d.tgl || "", wil: WIL.includes(d.wil) ? d.wil : "", t: d.t || 0 })).sort((a, b) => a.t - b.t);
       renderList(); offerUpload();
     }));
     unsubs.push(window.HubSync.watchDoc("meta/tawar", (d, pend) => {
