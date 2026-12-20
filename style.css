@@ -286,3 +286,6 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 .sync-form em{color:var(--red-d);font-style:normal;font-size:13px;min-height:1em}
 .tw-up{background:#fffaf0;border:1px solid #f0dfb8;border-radius:var(--r);padding:10px 14px;margin-bottom:10px;font-size:14px}
 .tw-up .btn{width:auto;margin:6px 0 0;padding:8px 16px;display:block}
+.tw-gr.bad input.no{border-color:var(--red-d);background:var(--tint)}
+.tw-rmbad{margin:8px 8px 0 0;min-height:44px;padding:8px 16px;border:1px solid var(--red-d);border-radius:var(--r);background:var(--paper);color:var(--red-d);font-weight:700}
+.tw-rmbad:hover{background:var(--tint)}

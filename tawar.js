@@ -108,6 +108,7 @@
     box.appendChild(ul);
     const det = (title, arr) => { if (!arr.length) return; const d = el("details"); d.appendChild(el("summary", "", title + " (" + arr.length + ")")); const u = el("ul", "tw-mini"); arr.slice(0, 50).forEach(x => u.appendChild(el("li", "", typeof x === "string" ? x : (x.nama ? x.nama + " - " : "") + fmt(x.no) + (x.lama ? " (di daftar: " + (x.lama.nama || "tanpa nama") + ", " + ST[x.lama.status] + ")" : "")))); d.appendChild(u); box.appendChild(d); };
     det("Sudah ada di daftar", p.ada); det("Tidak valid, perlu dicek", p.salah); det("Dobel", p.dobel);
+    if (p.salah.length) { const d = el("button", "tw-rmbad", "Hapus " + p.salah.length + " baris tidak valid dari tabel"); d.onclick = () => { removeBad(); }; box.appendChild(d); }
     if (p.baru.length) { const b = el("button", "btn", "Tambahkan " + p.baru.length + " yang baru"); b.onclick = () => { addRows(p.baru); pending = null; resetGrid(); renderReport(); renderList(); }; box.appendChild(b); }
   }
 
@@ -184,7 +185,10 @@
     else { (rows[i + 1] || addRow()).querySelector(".nm").focus(); }
   });
   $("tw-addrow").onclick = () => addRow().querySelector(".nm").focus();
-  $("tw-check").onclick = () => { pending = check(itemsFromGrid()); renderReport(); };
+  const rowBad = r => { const nm = r.querySelector(".nm").value.trim(), raw = r.querySelector(".no").value.trim(); return !!(nm || raw) && !okNo(norm(raw)); };
+  const markBad = () => rowsEls().forEach(r => r.classList.toggle("bad", rowBad(r)));
+  function removeBad() { rowsEls().forEach(r => { if (rowBad(r)) r.remove(); }); keepMin(); lastPick = -1; updSel(); pending = check(itemsFromGrid()); markBad(); renderReport(); }
+  $("tw-check").onclick = () => { pending = check(itemsFromGrid()); markBad(); renderReport(); };
   $("tw-file").onchange = async e => {
     const f = e.target.files[0]; e.target.value = ""; if (!f) return;
     const it = itemsFromText(await f.text()); resetGrid(); fillFrom(0, it);
