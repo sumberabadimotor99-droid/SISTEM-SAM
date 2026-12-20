@@ -62,7 +62,13 @@
     <section class="tw-box">
       <h3 class="sec">2. Masukkan nomor bengkel</h3>
       <p class="tw-hint">Satu toko = satu baris. Nama di kolom kiri, nomor di kolom kanan. Bisa tempel banyak sekaligus, misalnya <code>sumber abadi &gt; 082225238243</code> per baris, atau salin dua kolom dari Excel / Google Sheets.</p>
-      <div class="tw-head" aria-hidden="true"><span>Nama toko / bengkel</span><span></span><span>Nomor WhatsApp</span></div>
+      <div class="tw-selbar" id="tw-selbar">
+        <button id="tw-all" type="button">Pilih semua</button>
+        <button id="tw-none" type="button">Batal pilih</button>
+        <button id="tw-delsel" type="button" class="danger" disabled>Hapus terpilih (0)</button>
+        <button id="tw-empty" type="button">Kosongkan semua baris</button>
+      </div>
+      <div class="tw-head" aria-hidden="true"><span></span><span>Nama toko / bengkel</span><span></span><span>Nomor WhatsApp</span></div>
       <div class="tw-grid" id="tw-grid"></div>
       <div class="tw-act"><button id="tw-addrow">+ Tambah baris</button><button class="btn" id="tw-check">Cek dulu</button><label class="filebtn" for="tw-file">Ambil dari file (.csv / .txt)</label><input type="file" id="tw-file" accept=".csv,.txt,text/csv,text/plain" hidden></div>
       <div id="tw-rep" role="status" aria-live="polite"></div>
@@ -125,12 +131,30 @@
   // ----- tabel input: satu baris = satu toko -----
   const grid = $("tw-grid"), rowsEls = () => [...grid.children];
   function addRow(nama = "", no = "") {
-    const r = el("div", "tw-gr"), a = el("input", "nm"), b = el("input", "no"), arrow = el("i", "", ">");
+    const r = el("div", "tw-gr"), a = el("input", "nm"), b = el("input", "no"), arrow = el("i", "", ">"), pk = el("label", "pk"), cb = el("input"); cb.type = "checkbox"; cb.setAttribute("aria-label", "Pilih baris ini"); pk.appendChild(cb);
     a.placeholder = "Nama toko"; a.setAttribute("aria-label", "Nama toko"); a.autocomplete = "off"; a.value = nama;
     b.placeholder = "0812-3456-7890"; b.type = "tel"; b.inputMode = "tel"; b.setAttribute("aria-label", "Nomor WhatsApp"); b.autocomplete = "off"; b.value = no;
-    arrow.setAttribute("aria-hidden", "true"); r.append(a, arrow, b); grid.appendChild(r); return r;
+    arrow.setAttribute("aria-hidden", "true"); r.append(pk, a, arrow, b); grid.appendChild(r); return r;
   }
-  function resetGrid() { grid.textContent = ""; for (let i = 0; i < 5; i++) addRow(); }
+  function resetGrid() { grid.textContent = ""; for (let i = 0; i < 5; i++) addRow(); updSel(); }
+  const checks = () => rowsEls().map(r => r.querySelector(".pk input"));
+  function updSel() {
+    const n = checks().filter(c => c.checked).length;
+    $("tw-delsel").textContent = "Hapus terpilih (" + n + ")"; $("tw-delsel").disabled = !n;
+    rowsEls().forEach(r => r.classList.toggle("sel", r.querySelector(".pk input").checked));
+  }
+  let lastPick = -1;
+  grid.addEventListener("click", e => {
+    if (!e.target.matches(".pk input")) return;
+    const cs = checks(), i = cs.indexOf(e.target);
+    if (e.shiftKey && lastPick > -1) { const [a, b] = [Math.min(i, lastPick), Math.max(i, lastPick)]; for (let k = a; k <= b; k++) cs[k].checked = e.target.checked; }
+    lastPick = i; updSel();
+  });
+  const keepMin = () => { while (rowsEls().length < 5) addRow(); };
+  $("tw-all").onclick = () => { checks().forEach(c => c.checked = true); updSel(); };
+  $("tw-none").onclick = () => { checks().forEach(c => c.checked = false); updSel(); };
+  $("tw-delsel").onclick = () => { rowsEls().forEach(r => { if (r.querySelector(".pk input").checked) r.remove(); }); keepMin(); lastPick = -1; updSel(); pending = null; renderReport(); };
+  $("tw-empty").onclick = () => { const filled = itemsFromGrid().length; if (!filled || filled < 4 || confirm("Kosongkan semua " + filled + " baris yang sudah diisi? Yang sudah masuk Daftar bengkel (langkah 3) tidak ikut terhapus.")) { resetGrid(); pending = null; renderReport(); } };
   function fillFrom(start, items) {
     items.forEach((it, k) => { while (rowsEls().length <= start + k) addRow(); const r = rowsEls()[start + k]; if (it.nama != null) r.querySelector(".nm").value = it.nama; if (it.raw != null) r.querySelector(".no").value = it.raw; });
   }

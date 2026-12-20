@@ -195,14 +195,22 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 
 /* ===== Chat Member Grosir ===== */
 .tw-hint{margin:10px 0 6px;font-size:14px;color:var(--mut)}.tw-hint b{color:var(--ink)}
-.tw-head,.tw-gr{display:grid;grid-template-columns:1fr 22px 1fr;gap:8px;align-items:center}
+.tw-head,.tw-gr{display:grid;grid-template-columns:40px 1fr 22px 1fr;gap:8px;align-items:center}
 .tw-head{font-size:13px;font-weight:700;margin:6px 0 4px}
-.tw-gr{margin-bottom:6px}
+.tw-gr{margin-bottom:6px;border-radius:var(--r)}
+.tw-gr.sel{background:var(--tint);outline:2px solid var(--tint-b);outline-offset:2px}
+.tw-gr .pk{display:grid;place-items:center;min-height:44px;margin:0;cursor:pointer}
+.tw-gr .pk input{width:22px;min-height:0;height:22px;accent-color:var(--red-d);margin:0}
+.tw-selbar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.tw-selbar button{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);font-size:14px;font-weight:600}
+.tw-selbar button:hover:not(:disabled){border-color:var(--red);color:var(--red-d)}
+.tw-selbar button.danger:not(:disabled){background:var(--red-d);border-color:var(--red-d);color:#fff}
+.tw-selbar button:disabled{opacity:.5;cursor:default}
 .tw-gr input{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);font:inherit;background:var(--paper);color:var(--ink);min-width:0}
 .tw-gr input.no{font-size:15px}
 .tw-gr i{font-style:normal;font-weight:700;color:var(--red-d);text-align:center}
 .tw-ok{margin:6px 0;color:var(--ink);font-weight:700}
-@media(max-width:560px){.tw-head,.tw-gr{grid-template-columns:1fr 14px 1fr;gap:4px}.tw-gr input.no{font-size:14px;padding:8px 6px}.tw-gr input.nm{padding:8px 6px}}
+@media(max-width:560px){.tw-head,.tw-gr{grid-template-columns:34px minmax(0,.8fr) 12px minmax(0,1.25fr);gap:4px}.tw-gr input.no{font-size:14px;padding:8px 6px}.tw-gr input.nm{padding:8px 6px}}
 .tw{display:flex;flex-direction:column;gap:18px;max-width:900px}
 .tw-box{background:var(--paper);border:1px solid var(--line);border-radius:var(--rc);padding:18px 22px 20px}
 .tw-box .sec{margin:0 0 8px}
