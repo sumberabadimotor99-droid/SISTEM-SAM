@@ -8,7 +8,15 @@
   const DEF_MSG = "Halo {nama}, kami Sumber Abadi Motor. Kami menyediakan sparepart dan variasi motor dengan harga grosir untuk bengkel. Kalau berminat, kami kirimkan daftar harganya. Terima kasih.";
   let S = { msg: DEF_MSG, rows: [], filter: "semua", q: "" };
   try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch {}
-  const save = () => localStorage.setItem(KEY, JSON.stringify({ msg: S.msg, rows: S.rows }));
+  let synced = false, unsubs = [], localBackup = [], upDone = false, msgTimer = 0;
+  const useSync = () => synced && window.HubSync && window.HubSync.state === "on";
+  // Mode bersama (Firebase): daftar & status dibaca/ditulis per nomor, jadi dua karyawan yang mengubah baris berbeda tidak saling menimpa.
+  const save = () => { if (!useSync()) localStorage.setItem(KEY, JSON.stringify({ msg: S.msg, rows: S.rows })); };
+  const persistRow = r => { if (useSync()) window.HubSync.setDoc("tawar/" + r.no, { nama: r.nama || "", no: r.no, status: r.status, tgl: r.tgl || "", t: r.t || Date.now() }); else save(); };
+  const removeRow = r => { if (useSync()) window.HubSync.delDoc("tawar/" + r.no); else { const i = S.rows.indexOf(r); if (i > -1) S.rows.splice(i, 1); save(); } };
+  const addRows = list => { const now = Date.now(), items = list.map((r, k) => ({ nama: r.nama || "", no: r.no, status: r.status, tgl: "", t: now + k }));
+    if (useSync()) window.HubSync.batchSet("tawar", items.map(x => ({ id: x.no, data: x }))); else { S.rows.push(...items); save(); } };
+  const clearRows = () => { if (useSync()) window.HubSync.batchDel("tawar", S.rows.map(r => r.no)); else { S.rows = []; save(); } };
   let pending = null; // hasil "Cek dulu"
 
   // 0812-3456-7890 / +62 812... / 812... -> 628123456789
@@ -53,6 +61,7 @@
 
   root.innerHTML = `
   <div class="tw">
+    <div class="sync" data-sync></div>
     <section class="tw-box">
       <h3 class="sec">1. Naskah pesan</h3>
       <label for="tw-msg">Tulis pesan. <code>{nama}</code> diganti nama bengkel (kalau kosong jadi "Bapak/Ibu")</label>
@@ -75,6 +84,7 @@
     </section>
     <section class="tw-box">
       <h3 class="sec">3. Daftar bengkel <span id="tw-cnt"></span></h3>
+      <div class="tw-up" id="tw-up" hidden></div>
       <div class="tw-tools"><div class="tw-tabs" role="tablist" id="tw-tabs"></div><input id="tw-q" type="search" placeholder="Cari nama atau nomor" aria-label="Cari"></div>
       <ul class="tw-list" id="tw-list"></ul>
       <div class="tw-act"><button id="tw-exp">Ekspor CSV (cadangan)</button><button id="tw-clear">Hapus semua</button></div>
@@ -98,7 +108,7 @@
     box.appendChild(ul);
     const det = (title, arr) => { if (!arr.length) return; const d = el("details"); d.appendChild(el("summary", "", title + " (" + arr.length + ")")); const u = el("ul", "tw-mini"); arr.slice(0, 50).forEach(x => u.appendChild(el("li", "", typeof x === "string" ? x : (x.nama ? x.nama + " - " : "") + fmt(x.no) + (x.lama ? " (di daftar: " + (x.lama.nama || "tanpa nama") + ", " + ST[x.lama.status] + ")" : "")))); d.appendChild(u); box.appendChild(d); };
     det("Sudah ada di daftar", p.ada); det("Tidak valid, perlu dicek", p.salah); det("Dobel", p.dobel);
-    if (p.baru.length) { const b = el("button", "btn", "Tambahkan " + p.baru.length + " yang baru"); b.onclick = () => { S.rows.push(...p.baru.map(r => ({ nama: r.nama, no: r.no, status: r.status, tgl: "" }))); save(); pending = null; resetGrid(); renderReport(); renderList(); }; box.appendChild(b); }
+    if (p.baru.length) { const b = el("button", "btn", "Tambahkan " + p.baru.length + " yang baru"); b.onclick = () => { addRows(p.baru); pending = null; resetGrid(); renderReport(); renderList(); }; box.appendChild(b); }
   }
 
   function renderList() {
@@ -107,19 +117,19 @@
     [["semua", "Semua"], ...Object.entries(ST)].forEach(([k, t]) => { const b = el("button", S.filter === k ? "on" : "", t + " " + counts[k]); b.setAttribute("role", "tab"); b.setAttribute("aria-selected", S.filter === k); b.onclick = () => { S.filter = k; renderList(); }; tabs.appendChild(b); });
     $("tw-cnt").textContent = counts.belum ? "(" + counts.belum + " belum dihubungi)" : S.rows.length ? "(semua sudah dihubungi)" : "";
     const q = S.q.trim().toLowerCase(), qd = q.replace(/\D/g, "");
-    const rows = S.rows.map((r, i) => ({ r, i })).filter(({ r }) => (S.filter === "semua" || r.status === S.filter) && (!q || (r.nama || "").toLowerCase().includes(q) || (qd && r.no.includes(qd))));
+    const rows = S.rows.map(r => ({ r })).filter(({ r }) => (S.filter === "semua" || r.status === S.filter) && (!q || (r.nama || "").toLowerCase().includes(q) || (qd && r.no.includes(qd))));
     const ul = $("tw-list"); ul.textContent = "";
     if (!rows.length) ul.appendChild(el("li", "tw-empty", S.rows.length ? "Tidak ada yang cocok." : "Daftar masih kosong. Tempel nomor di langkah 2."));
-    rows.slice(0, 300).forEach(({ r, i }) => {
+    rows.slice(0, 300).forEach(({ r }) => {
       const li = el("li", "tw-row s-" + r.status), who = el("div", "who");
       who.append(el("b", "", r.nama || "Tanpa nama"), el("span", "", fmt(r.no) + (r.tgl && r.status === "dikirim" ? "  ·  dikirim " + r.tgl : "")));
       const sel = el("select"); sel.setAttribute("aria-label", "Status " + (r.nama || r.no));
       Object.entries(ST).forEach(([k, t]) => { const o = el("option", "", t); o.value = k; o.selected = k === r.status; sel.appendChild(o); });
-      sel.onchange = () => { r.status = sel.value; if (r.status === "dikirim" && !r.tgl) r.tgl = new Date().toLocaleDateString("id-ID"); save(); renderList(); };
+      sel.onchange = () => { r.status = sel.value; if (r.status === "dikirim" && !r.tgl) r.tgl = new Date().toLocaleDateString("id-ID"); persistRow(r); renderList(); };
       const a = el("a", "wa", "Kirim WA"); a.href = "https://wa.me/" + r.no + "?text=" + encodeURIComponent(msgFor(r.nama)); a.target = "_blank"; a.rel = "noopener";
-      a.onclick = () => { if (r.status === "belum") { r.status = "dikirim"; r.tgl = new Date().toLocaleDateString("id-ID"); save(); setTimeout(renderList, 400); } };
+      a.onclick = () => { if (r.status === "belum") { r.status = "dikirim"; r.tgl = new Date().toLocaleDateString("id-ID"); persistRow(r); setTimeout(renderList, 400); } };
       const del = el("button", "del", "Hapus"); del.setAttribute("aria-label", "Hapus " + (r.nama || r.no));
-      del.onclick = () => { if (confirm("Hapus " + (r.nama || fmt(r.no)) + " dari daftar?")) { S.rows.splice(i, 1); save(); renderList(); } };
+      del.onclick = () => { if (confirm("Hapus " + (r.nama || fmt(r.no)) + " dari daftar?")) { removeRow(r); renderList(); } };
       li.append(who, sel, a, del); ul.appendChild(li);
     });
     if (rows.length > 300) ul.appendChild(el("li", "tw-empty", "Menampilkan 300 pertama dari " + rows.length + ". Pakai pencarian atau filter untuk mempersempit."));
@@ -127,7 +137,7 @@
 
   const prev = () => { $("tw-prev").textContent = "Contoh hasil: " + msgFor("Bengkel Maju"); };
   $("tw-msg").value = S.msg; prev();
-  $("tw-msg").oninput = e => { S.msg = e.target.value; save(); prev(); renderList(); };
+  $("tw-msg").oninput = e => { S.msg = e.target.value; save(); if (useSync()) { clearTimeout(msgTimer); msgTimer = setTimeout(() => window.HubSync.setDoc("meta/tawar", { msg: S.msg }), 600); } prev(); renderList(); };
   // ----- tabel input: satu baris = satu toko -----
   const grid = $("tw-grid"), rowsEls = () => [...grid.children];
   function addRow(nama = "", no = "") {
@@ -187,6 +197,36 @@
     const csv = "nama,nomor,status\n" + S.rows.map(r => [q(r.nama), q(r.no), q(ST[r.status])].join(",")).join("\n");
     const a = el("a"); a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv" })); a.download = "daftar-bengkel.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
-  $("tw-clear").onclick = () => { if (S.rows.length && confirm("Hapus SEMUA " + S.rows.length + " nomor dari daftar? Ekspor CSV dulu kalau perlu cadangan.")) { S.rows = []; save(); renderList(); } };
+  $("tw-clear").onclick = () => { if (S.rows.length && confirm("Hapus SEMUA " + S.rows.length + " nomor dari daftar? Ekspor CSV dulu kalau perlu cadangan.")) { clearRows(); renderList(); } };
   renderList();
+
+  // ----- penyimpanan bersama (realtime), aktif kalau hub sudah dihubungkan -----
+  function offerUpload() {
+    const box = $("tw-up"), have = new Set(S.rows.map(r => r.no)), local = localBackup.filter(r => r.no && !have.has(r.no));
+    if (!synced || upDone || !local.length) { box.hidden = true; return; }
+    box.hidden = false; box.textContent = "";
+    box.append(el("span", "", "Ada " + local.length + " nomor tersimpan di browser ini yang belum ada di penyimpanan bersama. "));
+    const b = el("button", "btn", "Unggah " + local.length + " nomor");
+    b.onclick = async () => { b.disabled = true; await window.HubSync.batchSet("tawar", local.map((r, k) => ({ id: r.no, data: { nama: r.nama || "", no: r.no, status: r.status || "belum", tgl: r.tgl || "", t: Date.now() + k } }))); upDone = true; localStorage.setItem(KEY, JSON.stringify({ msg: S.msg, rows: [] })); localBackup = []; offerUpload(); };
+    box.appendChild(b);
+  }
+  function startSync() {
+    if (synced) return; synced = true; upDone = false; localBackup = S.rows.slice();
+    unsubs.push(window.HubSync.watchCol("tawar", docs => {
+      S.rows = docs.map(d => ({ nama: d.nama || "", no: d.no || d.id, status: ST[d.status] ? d.status : "belum", tgl: d.tgl || "", t: d.t || 0 })).sort((a, b) => a.t - b.t);
+      renderList(); offerUpload();
+    }));
+    unsubs.push(window.HubSync.watchDoc("meta/tawar", (d, pend) => {
+      if (!d) { if (S.msg !== DEF_MSG) window.HubSync.setDoc("meta/tawar", { msg: S.msg }); return; }
+      if (pend || typeof d.msg !== "string" || d.msg === S.msg) return;
+      S.msg = d.msg; if (document.activeElement !== $("tw-msg")) $("tw-msg").value = S.msg; prev(); renderList();
+    }));
+  }
+  function stopSync() {
+    if (!synced) return; unsubs.forEach(f => f()); unsubs = []; synced = false;
+    try { S.rows = JSON.parse(localStorage.getItem(KEY) || "{}").rows || []; } catch { S.rows = []; }
+    $("tw-up").hidden = true; renderList();
+  }
+  const initSync = () => { if (!window.HubSync) return; const go = st => st === "on" ? startSync() : stopSync(); window.HubSync.onState(go); go(window.HubSync.state); };
+  if (window.HubSync) initSync(); else document.addEventListener("hubsync-ready", initSync, { once: true });
 })();

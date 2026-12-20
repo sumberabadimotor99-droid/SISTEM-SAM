@@ -7,6 +7,9 @@ window.HUB = {
   // Konfigurasi web Firebase kedua situs (nilai ini memang publik, sama seperti di situsnya).
   // Hub hanya MEMBACA data; tidak menulis/mengubah apa pun.
   firebase: {
+    // Penyimpanan bersama untuk Spin & Chat Member Grosir (proyek Firebase khusus hub).
+    // Kosongkan = data hanya di browser. Cara mengisi: lihat SETUP-REALTIME.md
+    hubdata: null,
     pesanan: {
       "apiKey": "AIzaSyAP3oxQRkEUGr0YGUyjdMzhOUC530_SEH8",
       "authDomain": "harga-grosir.firebaseapp.com",

@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Proyek Firebase khusus HUB. Hanya karyawan yang sudah login (email + PIN) yang boleh membaca/menulis.
+    match /tawar/{nomor} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && (request.method == 'delete' || request.resource.data.keys().size() <= 8);
+    }
+    match /spin/{doc} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && (request.method == 'delete' || request.resource.data.keys().size() <= 8);
+    }
+    match /meta/{doc} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && (request.method == 'delete' || request.resource.data.keys().size() <= 4);
+    }
+    // Selain itu ditolak.
+    match /{other=**} { allow read, write: if false; }
+  }
+}

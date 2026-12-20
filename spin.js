@@ -11,10 +11,15 @@
 
   let S = { hadiah: "", peserta: "", mode: "peserta", hapus: true, view: "slot", th: "krem", log: [] };
   try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch {}
-  const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+  let synced = false, unsubs = [], pushT = 0;
+  const useSync = () => synced && window.HubSync && window.HubSync.state === "on";
+  // yang dibagi ke semua karyawan: daftar hadiah/peserta, centang, dan hasil. Tampilan/tema/mode tetap milik perangkat masing-masing.
+  const push = () => window.HubSync.setDoc("spin/state", { hadiah: S.hadiah, peserta: S.peserta, hapus: !!S.hapus, log: S.log, at: Date.now() });
+  const save = (now) => { localStorage.setItem(KEY, JSON.stringify(S)); if (useSync()) { clearTimeout(pushT); if (now) push(); else pushT = setTimeout(push, 500); } };
   let rot = 0, busy = false;
 
   root.innerHTML = `
+  <div class="sync" data-sync></div>
   <div class="spin">
     <div class="spin-stage" data-th="krem">
       <div class="slot" id="slot"><div class="slot-lab" id="slot-lab">Siap diundi</div><div class="slot-box" id="slot-box" role="img" aria-label="Nama pemenang"></div><div class="slot-sub" id="slot-sub"></div></div>
@@ -160,7 +165,7 @@
       if (S.mode === "hadiah") { S.hadiah = rm(S.hadiah, won); if (other) S.peserta = rm(S.peserta, other); }
       else { S.peserta = rm(S.peserta, won); if (other) S.hadiah = rm(S.hadiah, other); }
     }
-    save(); busy = false; $("go").disabled = false;
+    save(true); busy = false; $("go").disabled = false;
     cv.style.transition = "none"; rot = 0; cv.style.transform = "rotate(0deg)";
     $("sp-hadiah").value = S.hadiah; $("sp-peserta").value = S.peserta;
     draw();
@@ -208,7 +213,7 @@
   root.querySelectorAll("[name=mode]").forEach(x => x.onchange = () => { S.mode = x.value; save(); draw(); if (S.view === "slot") idleSlot(); });
   root.querySelectorAll("[name=view]").forEach(x => x.onchange = () => { S.view = x.value; save(); applyView(); });
   root.querySelectorAll("[name=th]").forEach(x => x.onchange = () => { S.th = x.value; save(); applyView(); });
-  $("sp-reset").onclick = () => { if (!S.log.length || confirm("Kosongkan semua hasil?")) { S.log = []; save(); $("log").textContent = ""; $("res").classList.add("hid"); } };
+  $("sp-reset").onclick = () => { if (!S.log.length || confirm("Kosongkan semua hasil?")) { S.log = []; save(true); $("log").textContent = ""; $("res").classList.add("hid"); } };
   $("sp-copy").onclick = async () => {
     const t = S.log.map((e, i) => `${i + 1}. ${[e.pemenang, e.hadiah].filter(Boolean).join(" → ")}`).join("\n");
     try { await navigator.clipboard.writeText(t); $("sp-copy").textContent = "Tersalin"; setTimeout(() => $("sp-copy").textContent = "Salin hasil", 1500); } catch { prompt("Salin hasil:", t); }
@@ -216,4 +221,28 @@
   $("sp-full").onclick = () => { const el = root.querySelector(".spin-stage"); (document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen?.()); };
 
   sync();
+
+  // ----- penyimpanan bersama (realtime) -----
+  function applyRemote(d) {
+    if (busy) return;
+    const f = document.activeElement;
+    if (f !== $("sp-hadiah")) S.hadiah = d.hadiah || "";
+    if (f !== $("sp-peserta")) S.peserta = d.peserta || "";
+    S.hapus = d.hapus !== false; S.log = Array.isArray(d.log) ? d.log : [];
+    localStorage.setItem(KEY, JSON.stringify(S));
+    $("sp-hadiah").value = S.hadiah; $("sp-peserta").value = S.peserta; $("sp-hapus").checked = S.hapus;
+    const ol = $("log"); ol.textContent = ""; S.log.forEach(x => { const li = document.createElement("li"); li.textContent = [x.pemenang, x.hadiah].filter(Boolean).join(" → ") || "-"; ol.appendChild(li); });
+    draw(); if (S.view === "slot") idleSlot();
+    if (S.log.length) showResult(S.log[S.log.length - 1]); else $("res").classList.add("hid");
+  }
+  function startSync() {
+    if (synced) return; synced = true;
+    unsubs.push(window.HubSync.watchDoc("spin/state", (d, pend) => {
+      if (!d) { if (S.hadiah || S.peserta || S.log.length) push(); return; } // karyawan pertama: unggah isi browser ini
+      if (!pend) applyRemote(d);
+    }));
+  }
+  function stopSync() { unsubs.forEach(f => f()); unsubs = []; synced = false; }
+  const initSync = () => { if (!window.HubSync) return; const go = st => st === "on" ? startSync() : stopSync(); window.HubSync.onState(go); go(window.HubSync.state); };
+  if (window.HubSync) initSync(); else document.addEventListener("hubsync-ready", initSync, { once: true });
 })();

@@ -274,3 +274,15 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
   *{transition:none!important}
   .ld i{animation:none;border-top-color:var(--red)}
 }
+
+/* ===== penyimpanan bersama ===== */
+.sync{margin:0 0 14px;max-width:900px}
+.sync-off,.sync-on{margin:0;padding:10px 14px;border-radius:var(--r);font-size:14px;color:var(--mut);background:var(--paper);border:1px dashed var(--dot)}
+.sync-on{border:1px solid #bfe3c9;background:#e6f4ea;color:#14532d}
+.sync-on button{min-height:36px;margin-left:8px;padding:4px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper)}
+.sync-form{display:grid;gap:8px;padding:14px 16px;border-radius:var(--rc);background:#fffaf0;border:1px solid #f0dfb8;max-width:420px}
+.sync-form span{font-size:14px;color:var(--mut)}
+.sync-form .btn{margin-top:4px;width:auto;justify-self:start;padding:10px 20px}
+.sync-form em{color:var(--red-d);font-style:normal;font-size:13px;min-height:1em}
+.tw-up{background:#fffaf0;border:1px solid #f0dfb8;border-radius:var(--r);padding:10px 14px;margin-bottom:10px;font-size:14px}
+.tw-up .btn{width:auto;margin:6px 0 0;padding:8px 16px;display:block}
