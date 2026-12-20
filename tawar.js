@@ -133,7 +133,7 @@
     if (!rows.length) ul.appendChild(el("li", "tw-empty", S.rows.length ? "Tidak ada yang cocok." : "Daftar masih kosong. Tempel nomor di langkah 2."));
     const nextOne = () => S.rows.find(r => r.status === "belum" && (S.fw === "semua" || (r.wil || "") === S.fw));
     const left = S.rows.filter(r => r.status === "belum" && (S.fw === "semua" || (r.wil || "") === S.fw)).length, nx = nextOne(), nb = $("tw-next");
-    nb.disabled = !nx; nb.textContent = nx ? "Kirim berikutnya: " + (nx.nama || fmt(nx.no)) : "Semua sudah dihubungi";
+    nb.disabled = !nx; nb.textContent = nx ? "Kirim WA ke berikutnya: " + (nx.nama || fmt(nx.no)) : "Semua sudah dihubungi";
     $("tw-nexti").textContent = nx ? "Sisa " + left + " yang belum dihubungi" + (S.fw === "semua" ? "" : " di " + (S.fw || "daerah yang belum diatur")) + ". WhatsApp terbuka dengan pesan terisi, Bapak tinggal menekan kirim." : "";
     const PER = 50, pages = Math.max(1, Math.ceil(rows.length / PER));
     if (S.page >= pages) S.page = pages - 1; if (S.page < 0) S.page = 0;
