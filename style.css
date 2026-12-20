@@ -289,3 +289,4 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 .tw-gr.bad input.no{border-color:var(--red-d);background:var(--tint)}
 .tw-rmbad{margin:8px 8px 0 0;min-height:44px;padding:8px 16px;border:1px solid var(--red-d);border-radius:var(--r);background:var(--paper);color:var(--red-d);font-weight:700}
 .tw-rmbad:hover{background:var(--tint)}
+.sync-err{margin:6px 0 0;padding:8px 12px;border-radius:var(--r);background:var(--tint);border:1px solid var(--tint-b);color:var(--red-d);font-size:14px;font-weight:600}

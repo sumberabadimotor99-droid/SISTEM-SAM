@@ -8,19 +8,19 @@ import { getFirestore, collection, doc, onSnapshot, setDoc, deleteDoc, writeBatc
 
 if (!window.HubSync) {
   const cfg = (window.HUB.firebase || {}).hubdata, listeners = new Set();
-  const S = { enabled: !!(cfg && cfg.projectId), state: "off", msg: "" }; // off | out | on
+  const S = { enabled: !!(cfg && cfg.projectId), state: "off", msg: "", err: "" }; // off | out | on
   let db = null, auth = null;
   const emit = () => { renderBars(); listeners.forEach(f => f(S.state)); };
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   function renderBars() {
     document.querySelectorAll("[data-sync]").forEach(el => {
-      const key = S.state + "|" + S.msg;
+      const key = S.state + "|" + S.msg + "|" + S.err;
       if (el.dataset.k === key) return;
       if (el.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return; // jangan hapus ketikan
       el.dataset.k = key;
       if (!S.enabled) { el.innerHTML = '<p class="sync-off">Data tersimpan di browser ini saja. Untuk dipakai bersama karyawan, aktifkan penyimpanan bersama (lihat SETUP-REALTIME.md).</p>'; return; }
-      if (S.state === "on") { el.innerHTML = '<p class="sync-on"><b>Tersambung · realtime.</b> Semua karyawan melihat daftar yang sama. <button type="button" data-sync-out>Putuskan</button></p>'; return; }
+      if (S.state === "on") { el.innerHTML = '<p class="sync-on"><b>Tersambung · realtime.</b> Semua karyawan melihat daftar yang sama. <button type="button" data-sync-out>Putuskan</button></p>' + (S.err ? `<p class="sync-err" role="alert">${esc(S.err)}</p>` : ""); return; }
       el.innerHTML = `<form class="sync-form" data-sync-in><b>Hubungkan penyimpanan bersama</b><span>Masuk sekali di perangkat ini. Pakai username dan password karyawan dari pemilik.</span>
         <input type="text" placeholder="Username" autocomplete="off" autocapitalize="none" required><input type="password" placeholder="Password" autocomplete="off" required>
         <button class="btn">Hubungkan</button><em role="alert">${esc(S.msg)}</em></form>`;
@@ -38,12 +38,13 @@ if (!window.HubSync) {
   document.addEventListener("hubhome", renderBars);
   document.addEventListener("panelopen", renderBars);
 
+  const fail = e => { S.err = (e && e.code === "permission-denied") ? "Ditolak oleh aturan Firebase. Pastikan isi hub-firestore.rules sudah dipublish di tab Rules." : "Gagal sinkron. Cek koneksi internet."; emit(); };
   window.HubSync = {
     get enabled() { return S.enabled; }, get state() { return S.state; },
     onState(f) { listeners.add(f); return () => listeners.delete(f); },
     // dengarkan satu koleksi: cb([{id,...data}], dariPerangkatIni)
-    watchCol(name, cb) { return onSnapshot(collection(db, name), snap => cb(snap.docs.map(d => ({ id: d.id, ...d.data() })), snap.metadata.hasPendingWrites), () => {}); },
-    watchDoc(path, cb) { return onSnapshot(doc(db, path), snap => cb(snap.exists() ? snap.data() : null, snap.metadata.hasPendingWrites), () => {}); },
+    watchCol(name, cb) { return onSnapshot(collection(db, name), snap => cb(snap.docs.map(d => ({ id: d.id, ...d.data() })), snap.metadata.hasPendingWrites), fail); },
+    watchDoc(path, cb) { return onSnapshot(doc(db, path), snap => cb(snap.exists() ? snap.data() : null, snap.metadata.hasPendingWrites), fail); },
     setDoc(path, data) { return setDoc(doc(db, path), data, { merge: true }); },
     delDoc(path) { return deleteDoc(doc(db, path)); },
     // tulis/hapus banyak dokumen sekaligus (paket maks 400)
@@ -53,7 +54,7 @@ if (!window.HubSync) {
   if (S.enabled) {
     try {
       const app = initializeApp(cfg, "hub-data"); auth = getAuth(app); db = getFirestore(app);
-      onAuthStateChanged(auth, u => { S.msg = u ? "" : S.msg; S.state = u ? "on" : "out"; emit(); });
+      onAuthStateChanged(auth, u => { S.err = ""; S.msg = u ? "" : S.msg; S.state = u ? "on" : "out"; emit(); });
     } catch { S.enabled = false; }
   }
   document.dispatchEvent(new Event("hubsync-ready"));
