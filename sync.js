@@ -21,16 +21,18 @@ if (!window.HubSync) {
       el.dataset.k = key;
       if (!S.enabled) { el.innerHTML = '<p class="sync-off">Data tersimpan di browser ini saja. Untuk dipakai bersama karyawan, aktifkan penyimpanan bersama (lihat SETUP-REALTIME.md).</p>'; return; }
       if (S.state === "on") { el.innerHTML = '<p class="sync-on"><b>Tersambung · realtime.</b> Semua karyawan melihat daftar yang sama. <button type="button" data-sync-out>Putuskan</button></p>'; return; }
-      el.innerHTML = `<form class="sync-form" data-sync-in><b>Hubungkan penyimpanan bersama</b><span>Masuk sekali di perangkat ini. Pakai email dan PIN karyawan dari pemilik.</span>
-        <input type="email" placeholder="Email" autocomplete="off" required><input type="password" placeholder="PIN" autocomplete="off" required>
+      el.innerHTML = `<form class="sync-form" data-sync-in><b>Hubungkan penyimpanan bersama</b><span>Masuk sekali di perangkat ini. Pakai username dan password karyawan dari pemilik.</span>
+        <input type="text" placeholder="Username" autocomplete="off" autocapitalize="none" required><input type="password" placeholder="Password" autocomplete="off" required>
         <button class="btn">Hubungkan</button><em role="alert">${esc(S.msg)}</em></form>`;
     });
   }
   document.addEventListener("submit", async e => {
     const f = e.target.closest("[data-sync-in]"); if (!f) return; e.preventDefault();
     const [em, pw] = f.querySelectorAll("input"); f.querySelector("button").disabled = true;
-    try { await signInWithEmailAndPassword(auth, em.value.trim(), pw.value); }
-    catch (er) { S.msg = /invalid|wrong|user-not|credential/.test(er.code || "") ? "Email atau PIN salah" : "Gagal masuk. Cek koneksi."; S.state = "out"; delete document.querySelector("[data-sync]").dataset.k; emit(); }
+    // Firebase butuh format email: username "karyawan" otomatis jadi "karyawan@sam.local"
+    const u = em.value.trim().toLowerCase().replace(/\s+/g, ""), mail = u.includes("@") ? u : u + "@sam.local";
+    try { await signInWithEmailAndPassword(auth, mail, pw.value); }
+    catch (er) { S.msg = /invalid|wrong|user-not|credential/.test(er.code || "") ? "Username atau password salah" : "Gagal masuk. Cek koneksi."; S.state = "out"; delete document.querySelector("[data-sync]").dataset.k; emit(); }
   });
   document.addEventListener("click", e => { if (e.target.closest("[data-sync-out]")) signOut(auth); });
   document.addEventListener("hubhome", renderBars);
