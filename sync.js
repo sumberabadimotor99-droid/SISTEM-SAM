@@ -22,7 +22,8 @@ if (!window.HubSync) {
       if (!S.enabled) { el.innerHTML = '<p class="sync-off">Data tersimpan di browser ini saja. Untuk dipakai bersama karyawan, aktifkan penyimpanan bersama (lihat SETUP-REALTIME.md).</p>'; return; }
       if (S.state === "on") { el.innerHTML = '<p class="sync-on"><b>Tersambung · realtime.</b> Semua karyawan melihat daftar yang sama. <button type="button" data-sync-out>Putuskan</button></p>' + (S.err ? `<p class="sync-err" role="alert">${esc(S.err)}</p>` : ""); return; }
       el.innerHTML = `<form class="sync-form" data-sync-in><b>Hubungkan penyimpanan bersama</b><span>Masuk sekali di perangkat ini. Pakai username dan password karyawan dari pemilik.</span>
-        <input type="text" placeholder="Username" autocomplete="off" autocapitalize="none" required><input type="password" placeholder="Password" autocomplete="off" required>
+        <input type="text" placeholder="Username" autocomplete="off" autocapitalize="none" required><input type="password" placeholder="Password" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+        <label class="sync-show"><input type="checkbox" data-sync-show> Tampilkan password</label>
         <button class="btn">Hubungkan</button><em role="alert">${esc(S.msg)}</em></form>`;
     });
   }
@@ -35,6 +36,7 @@ if (!window.HubSync) {
     catch (er) { S.msg = /invalid|wrong|user-not|credential/.test(er.code || "") ? "Username atau password salah" : "Gagal masuk. Cek koneksi."; S.state = "out"; delete document.querySelector("[data-sync]").dataset.k; emit(); }
   });
   document.addEventListener("click", e => { if (e.target.closest("[data-sync-out]")) signOut(auth); });
+  document.addEventListener("change", e => { const c = e.target.closest("[data-sync-show]"); if (c) c.closest("form").querySelector("input[placeholder=Password]").type = c.checked ? "text" : "password"; });
   document.addEventListener("hubhome", renderBars);
   document.addEventListener("panelopen", renderBars);
 

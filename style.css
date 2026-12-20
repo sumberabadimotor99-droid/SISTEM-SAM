@@ -302,3 +302,5 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 .tw-pg button:hover:not(:disabled){border-color:var(--red);color:var(--red-d)}
 .tw-pg button:disabled{opacity:.45;cursor:default}
 .tw-pgi{color:var(--mut);font-size:14px}
+.sync-form .sync-show{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);cursor:pointer}
+.sync-form .sync-show input{width:18px;height:18px;margin:0;padding:0;accent-color:var(--red)}
