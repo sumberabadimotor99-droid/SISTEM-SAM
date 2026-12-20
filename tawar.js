@@ -8,7 +8,7 @@
   const DEF_MSG = "Halo {nama}, kami Sumber Abadi Motor. Kami menyediakan sparepart dan variasi motor dengan harga grosir untuk bengkel. Kalau berminat, kami kirimkan daftar harganya. Terima kasih.";
   const WIL = ["Kalimantan Timur", "Kalimantan Tengah", "Kalimantan Barat", "Kalimantan Selatan", "Kalimantan Utara"];
   const wilNewKey = "sam_tawar_wil", wilNew = () => { const v = localStorage.getItem(wilNewKey) || ""; return WIL.includes(v) ? v : ""; };
-  let S = { msg: DEF_MSG, rows: [], filter: "semua", q: "", fw: "semua" };
+  let S = { msg: DEF_MSG, rows: [], filter: "semua", q: "", fw: "semua", page: 0 };
   try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch {}
   let synced = false, unsubs = [], localBackup = [], upDone = false, msgTimer = 0;
   const useSync = () => synced && window.HubSync && window.HubSync.state === "on";
@@ -91,7 +91,9 @@
       <div class="tw-up" id="tw-up" hidden></div>
       <div class="tw-tools"><div class="tw-tabs" role="tablist" id="tw-tabs"></div><select id="tw-wf" aria-label="Filter daerah"></select><input id="tw-q" type="search" placeholder="Cari nama atau nomor" aria-label="Cari"></div>
       <div class="tw-bulk"><label for="tw-wset">Atur daerah untuk yang tampil:</label><select id="tw-wset"></select><button id="tw-wapply" type="button">Terapkan</button></div>
+      <div class="tw-pg" id="tw-pg1"></div>
       <ul class="tw-list" id="tw-list"></ul>
+      <div class="tw-pg" id="tw-pg2"></div>
       <div class="tw-act"><button id="tw-exp">Ekspor CSV (cadangan)</button><button id="tw-clear">Hapus semua</button></div>
       <small>Daftar tersimpan di browser perangkat ini saja. Ekspor CSV untuk cadangan atau untuk membukanya di perangkat lain (lewat "Ambil dari file").</small>
     </section>
@@ -120,7 +122,7 @@
   function renderList() {
     const counts = { semua: S.rows.length }; Object.keys(ST).forEach(k => counts[k] = S.rows.filter(r => r.status === k).length);
     const tabs = $("tw-tabs"); tabs.textContent = "";
-    [["semua", "Semua"], ...Object.entries(ST)].forEach(([k, t]) => { const b = el("button", S.filter === k ? "on" : "", t + " " + counts[k]); b.setAttribute("role", "tab"); b.setAttribute("aria-selected", S.filter === k); b.onclick = () => { S.filter = k; renderList(); }; tabs.appendChild(b); });
+    [["semua", "Semua"], ...Object.entries(ST)].forEach(([k, t]) => { const b = el("button", S.filter === k ? "on" : "", t + " " + counts[k]); b.setAttribute("role", "tab"); b.setAttribute("aria-selected", S.filter === k); b.onclick = () => { S.filter = k; S.page = 0; renderList(); }; tabs.appendChild(b); });
     $("tw-cnt").textContent = counts.belum ? "(" + counts.belum + " belum dihubungi)" : S.rows.length ? "(semua sudah dihubungi)" : "";
     const q = S.q.trim().toLowerCase(), qd = q.replace(/\D/g, "");
     const wc = { semua: S.rows.length, "": S.rows.filter(r => !r.wil).length }; WIL.forEach(w => wc[w] = S.rows.filter(r => r.wil === w).length);
@@ -128,7 +130,22 @@
     const rows = S.rows.map(r => ({ r })).filter(({ r }) => (S.filter === "semua" || r.status === S.filter) && (S.fw === "semua" || (r.wil || "") === S.fw) && (!q || (r.nama || "").toLowerCase().includes(q) || (qd && r.no.includes(qd))));
     const ul = $("tw-list"); ul.textContent = "";
     if (!rows.length) ul.appendChild(el("li", "tw-empty", S.rows.length ? "Tidak ada yang cocok." : "Daftar masih kosong. Tempel nomor di langkah 2."));
-    rows.slice(0, 300).forEach(({ r }) => {
+    const PER = 50, pages = Math.max(1, Math.ceil(rows.length / PER));
+    if (S.page >= pages) S.page = pages - 1; if (S.page < 0) S.page = 0;
+    const from = S.page * PER;
+    ["tw-pg1", "tw-pg2"].forEach(id => {
+      const pg = $(id); pg.textContent = ""; if (rows.length <= PER) return;
+      const prev = el("button", "", "‹ Sebelumnya"), next = el("button", "", "Berikutnya ›");
+      prev.disabled = S.page === 0; next.disabled = S.page >= pages - 1;
+      prev.onclick = () => { S.page--; renderList(); if (id === "tw-pg2") $("tw-pg1").scrollIntoView({ block: "start" }); };
+      next.onclick = () => { S.page++; renderList(); if (id === "tw-pg2") $("tw-pg1").scrollIntoView({ block: "start" }); };
+      const sel = el("select"); sel.setAttribute("aria-label", "Pilih halaman");
+      for (let i = 0; i < pages; i++) { const o = el("option", "", "Halaman " + (i + 1) + " dari " + pages); o.value = i; o.selected = i === S.page; sel.appendChild(o); }
+      sel.onchange = () => { S.page = +sel.value; renderList(); };
+      const info = el("span", "tw-pgi", (from + 1) + "–" + Math.min(from + PER, rows.length) + " dari " + rows.length);
+      pg.append(prev, sel, next, info);
+    });
+    rows.slice(from, from + PER).forEach(({ r }) => {
       const li = el("li", "tw-row s-" + r.status), who = el("div", "who");
       who.append(el("b", "", r.nama || "Tanpa nama"), el("span", "", fmt(r.no) + (r.wil ? "  ·  " + r.wil : "") + (r.tgl && r.status === "dikirim" ? "  ·  dikirim " + r.tgl : "")));
       const sw = el("select"); sw.setAttribute("aria-label", "Daerah " + (r.nama || r.no));
@@ -143,7 +160,6 @@
       del.onclick = () => { if (confirm("Hapus " + (r.nama || fmt(r.no)) + " dari daftar?")) { removeRow(r); renderList(); } };
       li.append(who, sel, sw, a, del); ul.appendChild(li);
     });
-    if (rows.length > 300) ul.appendChild(el("li", "tw-empty", "Menampilkan 300 pertama dari " + rows.length + ". Pakai pencarian atau filter untuk mempersempit."));
   }
 
   const prev = () => { $("tw-prev").textContent = "Contoh hasil: " + msgFor("Bengkel Maju"); };
@@ -205,11 +221,11 @@
     pending = check(it); renderReport();
   };
   resetGrid();
-  $("tw-q").oninput = e => { S.q = e.target.value; renderList(); };
+  $("tw-q").oninput = e => { S.q = e.target.value; S.page = 0; renderList(); };
   const fillWil = (sel, first) => { [[first[0], first[1]], ...WIL.map(w => [w, w])].forEach(([k, n]) => { const o = el("option", "", n); o.value = k; sel.appendChild(o); }); };
   fillWil($("tw-wnew"), ["", "Belum diatur"]); $("tw-wnew").value = wilNew(); $("tw-wnew").onchange = e => localStorage.setItem(wilNewKey, e.target.value);
   fillWil($("tw-wset"), ["", "Belum diatur"]);
-  $("tw-wf").onchange = e => { S.fw = e.target.value; renderList(); };
+  $("tw-wf").onchange = e => { S.fw = e.target.value; S.page = 0; renderList(); };
   $("tw-wapply").onclick = () => {
     const q = S.q.trim().toLowerCase(), qd = q.replace(/\D/g, "");
     const list = S.rows.filter(r => (S.filter === "semua" || r.status === S.filter) && (S.fw === "semua" || (r.wil || "") === S.fw) && (!q || (r.nama || "").toLowerCase().includes(q) || (qd && r.no.includes(qd))));
