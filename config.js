@@ -9,7 +9,14 @@ window.HUB = {
   firebase: {
     // Penyimpanan bersama untuk Spin & Chat Member Grosir (proyek Firebase khusus hub).
     // Kosongkan = data hanya di browser. Cara mengisi: lihat SETUP-REALTIME.md
-    hubdata: null,
+    hubdata: {
+      "apiKey": "AIzaSyDrSyWXd807sNulDLm68hS0aDafCkpL8Hg",
+      "authDomain": "sistem-sam.firebaseapp.com",
+      "projectId": "sistem-sam",
+      "storageBucket": "sistem-sam.firebasestorage.app",
+      "messagingSenderId": "791078056071",
+      "appId": "1:791078056071:web:578db6aac8728070538822"
+    },
     pesanan: {
       "apiKey": "AIzaSyAP3oxQRkEUGr0YGUyjdMzhOUC530_SEH8",
       "authDomain": "harga-grosir.firebaseapp.com",
