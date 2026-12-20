@@ -45,7 +45,7 @@
     return { nama, raw: no, no: norm(no), status, wil };
   }
   // Baris judul (nama,nomor,status) dilewati
-  const isHeader = l => /^["\s]*nama["\s]*[,;\t|]/i.test(l) && /nomor|no\.?|hp|wa/i.test(l);
+  const isHeader = l => /^["\s]*nama["\s]*[,;\t|]/i.test(l) && /nomor|no\.?|hp|wa|telepon/i.test(l);
 
   // items: [{nama, raw, status}] -> {baru, ada, dobel, salah}
   function check(items) {
@@ -53,7 +53,7 @@
     items.forEach(it => {
       const no = norm(it.raw);
       if (!okNo(no)) res.salah.push((it.nama ? it.nama + " - " : "") + (it.raw || "nomor kosong"));
-      else if (have.has(no)) res.ada.push({ nama: it.nama, no, status: it.status, lama: have.get(no) });
+      else if (have.has(no)) res.ada.push({ nama: it.nama, no, status: it.status, wil: it.wil || "", lama: have.get(no) });
       else if (seen.has(no)) res.dobel.push({ nama: it.nama, no });
       else { seen.add(no); res.baru.push({ nama: it.nama, no, status: it.status, wil: it.wil || "" }); }
     });
@@ -116,6 +116,12 @@
     const det = (title, arr) => { if (!arr.length) return; const d = el("details"); d.appendChild(el("summary", "", title + " (" + arr.length + ")")); const u = el("ul", "tw-mini"); arr.slice(0, 50).forEach(x => u.appendChild(el("li", "", typeof x === "string" ? x : (x.nama ? x.nama + " - " : "") + fmt(x.no) + (x.lama ? " (di daftar: " + (x.lama.nama || "tanpa nama") + ", " + ST[x.lama.status] + ")" : "")))); d.appendChild(u); box.appendChild(d); };
     det("Sudah ada di daftar", p.ada); det("Tidak valid, perlu dicek", p.salah); det("Dobel", p.dobel);
     if (p.salah.length) { const d = el("button", "tw-rmbad", "Hapus " + p.salah.length + " baris tidak valid dari tabel"); d.onclick = () => { removeBad(); }; box.appendChild(d); }
+    const upd = p.ada.filter(x => x.wil && x.lama.wil !== x.wil);
+    if (upd.length) { const u = el("button", "btn tw-updw", "Perbarui daerah " + upd.length + " bengkel yang sudah ada"); u.title = "Hanya daerah yang diubah. Nama dan status pesan tidak berubah."; u.onclick = () => {
+      if (!confirm("Ubah daerah " + upd.length + " bengkel yang sudah ada di daftar sesuai file? Nama dan status pesan tidak berubah.")) return;
+      upd.forEach(x => { x.lama.wil = x.wil; });
+      if (useSync()) window.HubSync.batchSet("tawar", upd.map(x => ({ id: x.no, data: { wil: x.wil } }))); else save();
+      pending = check(itemsFromGrid()); renderReport(); renderList(); }; box.appendChild(u); }
     if (p.baru.length) { const b = el("button", "btn", "Tambahkan " + p.baru.length + " yang baru"); b.onclick = () => { addRows(p.baru); S.fw = "semua"; S.filter = "semua"; pending = null; resetGrid(); renderReport(); renderList(); }; box.appendChild(b); }
   }
 
