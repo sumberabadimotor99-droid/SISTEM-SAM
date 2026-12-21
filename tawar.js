@@ -70,6 +70,7 @@
       <label for="tw-msg">Tulis pesan. <code>{nama}</code> diganti nama bengkel (kalau kosong jadi "Bapak/Ibu")</label>
       <textarea id="tw-msg" rows="4"></textarea>
       <small id="tw-prev"></small>
+      <label class="tw-wnew" for="tw-via">Tombol "Kirim WA" membuka lewat <select id="tw-via"><option value="wa">WhatsApp biasa (HP / aplikasi)</option><option value="web">WhatsApp Web (komputer, emoji aman)</option></select></label>
     </section>
     <section class="tw-box">
       <h3 class="sec">2. Masukkan nomor bengkel</h3>
@@ -100,6 +101,8 @@
   </div>`;
   const $ = id => root.querySelector("#" + id);
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const viaKey = "sam_tawar_via", via = () => localStorage.getItem(viaKey) === "web" ? "web" : "wa";
+  const waUrl = (no, nama) => (via() === "web" ? "https://web.whatsapp.com/send?phone=" + no + "&text=" : "https://wa.me/" + no + "?text=") + encodeURIComponent(msgFor(nama));
   const msgFor = nama => S.msg.split("{nama}").join(nama || "Bapak/Ibu");
 
   function renderReport() {
@@ -160,7 +163,7 @@
       const sel = el("select"); sel.setAttribute("aria-label", "Status " + (r.nama || r.no));
       Object.entries(ST).forEach(([k, t]) => { const o = el("option", "", t); o.value = k; o.selected = k === r.status; sel.appendChild(o); });
       sel.onchange = () => { r.status = sel.value; if (r.status === "dikirim" && !r.tgl) r.tgl = new Date().toLocaleDateString("id-ID"); persistRow(r); renderList(); };
-      const a = el("a", "wa", "Kirim WA"); a.href = "https://wa.me/" + r.no + "?text=" + encodeURIComponent(msgFor(r.nama)); a.target = "_blank"; a.rel = "noopener";
+      const a = el("a", "wa", "Kirim WA"); a.href = waUrl(r.no, r.nama); a.target = "_blank"; a.rel = "noopener";
       a.onclick = () => { if (r.status === "belum") { r.status = "dikirim"; r.tgl = new Date().toLocaleDateString("id-ID"); persistRow(r); setTimeout(renderList, 400); } };
       const del = el("button", "del", "Hapus"); del.setAttribute("aria-label", "Hapus " + (r.nama || r.no));
       del.onclick = () => { if (confirm("Hapus " + (r.nama || fmt(r.no)) + " dari daftar?")) { removeRow(r); renderList(); } };
@@ -169,7 +172,7 @@
   }
 
   const prev = () => { $("tw-prev").textContent = "Contoh hasil: " + msgFor("Bengkel Maju"); };
-  $("tw-msg").value = S.msg; prev();
+  $("tw-msg").value = S.msg; prev(); $("tw-via").value = via(); $("tw-via").onchange = e => { localStorage.setItem(viaKey, e.target.value); renderList(); };
   $("tw-msg").oninput = e => { S.msg = e.target.value; save(); if (useSync()) { clearTimeout(msgTimer); msgTimer = setTimeout(() => window.HubSync.setDoc("meta/tawar", { msg: S.msg }), 600); } prev(); renderList(); };
   // ----- tabel input: satu baris = satu toko -----
   const grid = $("tw-grid"), rowsEls = () => [...grid.children];
