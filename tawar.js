@@ -8,6 +8,8 @@
   const DEF_MSG = "Halo {nama}, kami Sumber Abadi Motor. Kami menyediakan sparepart dan variasi motor dengan harga grosir untuk bengkel. Kalau berminat, kami kirimkan daftar harganya. Terima kasih.";
   const WIL = ["Kalimantan Timur", "Kalimantan Tengah", "Kalimantan Barat", "Kalimantan Selatan", "Kalimantan Utara"];
   const wilNewKey = "sam_tawar_wil", wilNew = () => { const v = localStorage.getItem(wilNewKey) || ""; return WIL.includes(v) ? v : ""; };
+  const NASKAH = "Halo {nama}! \u{1f44b}\n\nPerkenalkan, saya Nelta dari SUMBER ABADI MOTOR Samarinda. Kami perwakilan distributor Petroasia, Shell, Luminaire, Scorch, HOT53, Kingland & Gentire.\n\nKami menyediakan berbagai sparepart dan kebutuhan motor dengan harga grosir yang kompetitif. Oli mesin mulai dari 40 ribuan, cocok untuk dijual kembali dan menambah keuntungan usaha Kakak.\n\nKenapa pilih produk kami?\n\u{2705} Harga bersahabat, peluang cuan lebih besar\n\u{2705} Kualitas top dan sudah terbukti\n\u{2705} Produk 100% ORIGINAL\n\u{2705} Dipakai juga di bengkel Sumber Abadi Motor sendiri, jadi kualitasnya sudah kami percaya dan buktikan\n\nKami berharap bisa menjalin kerja sama yang baik, baik untuk kebutuhan bengkel maupun usaha jual kembali.\n\nIzin ya Kak, kami kirimkan katalog produk dan harga grosirnya. \u{1f60a}\n\nSalam,\nSUMBER ABADI MOTOR";
+  const EMO = ["\u{1f44b}", "\u{2705}", "\u{1f60a}", "\u{1f64f}", "\u{1f525}", "\u{1f4e6}"];
   let S = { msg: DEF_MSG, rows: [], filter: "semua", q: "", fw: "semua", page: 0 };
   try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch {}
   let synced = false, unsubs = [], localBackup = [], upDone = false, msgTimer = 0;
@@ -69,6 +71,9 @@
       <h3 class="sec">1. Naskah pesan</h3>
       <label for="tw-msg">Tulis pesan. <code>{nama}</code> diganti nama bengkel (kalau kosong jadi "Bapak/Ibu")</label>
       <textarea id="tw-msg" rows="4"></textarea>
+      <div class="tw-emo" id="tw-emo"><span>Tambah emoji (ketuk, tidak perlu tempel):</span></div>
+      <div class="tw-act"><button type="button" id="tw-tpl">Pakai naskah Sumber Abadi (sudah ada emoji)</button></div>
+      <small class="tw-badmsg" id="tw-badmsg" hidden></small>
       <small id="tw-prev"></small>
       <label class="tw-wnew" for="tw-via">Tombol "Kirim WA" membuka lewat <select id="tw-via"><option value="wa">WhatsApp biasa (HP / aplikasi)</option><option value="web">WhatsApp Web (komputer, emoji aman)</option></select></label>
     </section>
@@ -171,7 +176,10 @@
     });
   }
 
-  const prev = () => { $("tw-prev").textContent = "Contoh hasil: " + msgFor("Bengkel Maju"); };
+  const prev = () => { $("tw-prev").textContent = "Contoh hasil: " + msgFor("Bengkel Maju"); const bad = /\uFFFD/.test(S.msg), m = $("tw-badmsg"); m.hidden = !bad; m.textContent = bad ? "Ada karakter rusak (\uFFFD) di naskah, biasanya emoji yang gagal tertempel. Hapus tanda itu lalu ketuk emoji di atas, atau tekan tombol \"Pakai naskah Sumber Abadi\"." : ""; };
+  const setMsg = v => { S.msg = v; $("tw-msg").value = v; save(); if (useSync()) { clearTimeout(msgTimer); window.HubSync.setDoc("meta/tawar", { msg: S.msg }); } prev(); renderList(); };
+  EMO.forEach(e => { const b = el("button", "", e); b.type = "button"; b.setAttribute("aria-label", "Sisipkan emoji " + e); b.onclick = () => { const ta = $("tw-msg"), s = ta.selectionStart ?? ta.value.length, en = ta.selectionEnd ?? s; setMsg(ta.value.slice(0, s) + e + ta.value.slice(en)); ta.focus(); ta.selectionStart = ta.selectionEnd = s + e.length; }; $("tw-emo").appendChild(b); });
+  $("tw-tpl").onclick = () => { if (S.msg.trim() && S.msg !== NASKAH && !confirm("Ganti naskah yang sekarang dengan naskah Sumber Abadi?")) return; setMsg(NASKAH); };
   $("tw-msg").value = S.msg; prev(); $("tw-via").value = via(); $("tw-via").onchange = e => { localStorage.setItem(viaKey, e.target.value); renderList(); };
   $("tw-msg").oninput = e => { S.msg = e.target.value; save(); if (useSync()) { clearTimeout(msgTimer); msgTimer = setTimeout(() => window.HubSync.setDoc("meta/tawar", { msg: S.msg }), 600); } prev(); renderList(); };
   // ----- tabel input: satu baris = satu toko -----

@@ -304,3 +304,8 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 .tw-pgi{color:var(--mut);font-size:14px}
 .sync-form .sync-show{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);cursor:pointer}
 .sync-form .sync-show input{width:18px;height:18px;margin:0;padding:0;accent-color:var(--red)}
+.tw-emo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}
+.tw-emo span{font-size:14px;color:var(--mut);margin-right:4px}
+.tw-emo button{font-size:20px;line-height:1;padding:6px 10px;border-radius:var(--r);border:1px solid var(--line);background:var(--paper);cursor:pointer}
+.tw-badmsg{display:block;color:var(--red-d);background:var(--tint);border:1px solid var(--tint-b);border-radius:var(--r);padding:8px 12px;margin:6px 0;font-size:14px}
+.tw-badmsg[hidden]{display:none}
