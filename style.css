@@ -368,3 +368,38 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
   .tw-emo span{font-size:12.5px}
   .tw-act button,.tw-act .btn,.filebtn{font-size:13.5px}
 }
+/* ===== HP: huruf lebih kecil ===== */
+@media(max-width:720px){
+  .tw-tabs{min-width:0;max-width:100%}
+  .tw-tools>*{min-width:0}
+  .bar b{font-size:16px}
+  .home h2{font-size:24px}
+  .home .eye,.eye{font-size:11px}
+  .tile b{font-size:15px}
+  .tile em{font-size:10px}
+  .tile small{font-size:11.5px}
+  nav button{font-size:11px}
+  .attn .row{font-size:14px}.attn .row b{font-size:19px}
+  .stat b{font-size:24px}.stat small{font-size:12px}
+  .btn{font-size:15px}
+  .sec,.attn h3{font-size:11px}
+  .tw-hint,.tw-box label,.tw-bulk{font-size:13px}
+  .tw-box>small,#tw-prev,.tw-badmsg,.tw-mini{font-size:12px}
+  .tw-box textarea{font-size:14px}
+  .tw-wnew select,#tw-wf,#tw-wset,.tw-row select,.tw-pg select{font-size:13px;padding:6px 6px}
+  #tw-q{font-size:15px}
+  .tw-tabs button{font-size:12px;padding:6px 10px}
+  .tw-selbar button,.tw-pg button,.tw-bulk button,.tw-act button:not(.btn),.filebtn{font-size:12.5px}
+  .tw-act .btn{font-size:15px}
+  .tw-row .who b{font-size:14.5px;line-height:1.3}
+  .tw-row .who span{font-size:12px}
+  .tw-row .wa,.tw-row .del{font-size:14px}
+  .tw-row .wa{min-height:42px}.tw-row .del,.tw-row select{min-height:42px}
+  .tw-sum b{font-size:17px}#tw-rep details{font-size:13px}
+  .tw-gr input.nm,.tw-gr input.no{font-size:14px}
+  .result b{font-size:24px}.result span{font-size:13px}
+  .spin-side label{font-size:13px}
+  .log{font-size:13px}
+  .sync-form span,.sync-form .sync-show{font-size:13px}
+  .sync-form em{font-size:12px}
+}
