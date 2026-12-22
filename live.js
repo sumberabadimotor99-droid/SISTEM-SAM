@@ -32,6 +32,8 @@ const SERVICES = {
     listen(db, set) {
       return onSnapshot(collection(db, "member"), snap => {
         const m = snap.docs.map(d => d.data()), w = Date.now() - 7 * 864e5;
+        window.HubMembers = { list: snap.docs.map(d => { const x = d.data(); return { nama: String(x.nama || ""), nomor: String(x.nomor || d.id).replace(/\D/g, "") }; }).filter(x => x.nomor) };
+        document.dispatchEvent(new Event("hubmembers"));
         set({ st: "ok", total: m.length, baru: m.filter(x => x.ditambah > w).length });
       }, e => set({ st: "err", msg: e.code === "permission-denied" ? "Akun ini tidak punya akses data member" : "Gagal memuat" }));
     },
@@ -71,7 +73,7 @@ for (const [id, sv] of Object.entries(SERVICES)) {
     onAuthStateChanged(auth, u => {
       if (off) { off(); off = null; }
       if (u) off = sv.listen(db, v => { state[id] = { ...v, auth }; render(); });
-      else { state[id] = { st: "out", auth }; render(); }
+      else { state[id] = { st: "out", auth }; if (id === "member") { window.HubMembers = null; document.dispatchEvent(new Event("hubmembers")); } render(); }
     });
   } catch { set({ st: "err", msg: "Gagal menyambung" }); }
 }
