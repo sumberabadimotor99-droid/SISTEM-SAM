@@ -75,7 +75,7 @@
       <div class="tw-act"><button type="button" id="tw-tpl">Pakai naskah Sumber Abadi (sudah ada emoji)</button></div>
       <small class="tw-badmsg" id="tw-badmsg" hidden></small>
       <small id="tw-prev"></small>
-      <label class="tw-wnew" for="tw-via">Tombol "Kirim WA" membuka lewat <select id="tw-via"><option value="wa">WhatsApp biasa (HP / aplikasi)</option><option value="web">WhatsApp Web (komputer, emoji aman)</option></select></label>
+      <label class="tw-wnew" for="tw-via">Tombol "Kirim WA" membuka lewat <select id="tw-via"><option value="wa">WhatsApp biasa (HP / aplikasi)</option><option value="web">WhatsApp Web (browser komputer, emoji aman)</option><option value="copy">Aplikasi WhatsApp Desktop: pesan disalin, tempel dengan Ctrl+V</option></select></label>
     </section>
     <section class="tw-box">
       <h3 class="sec">2. Masukkan nomor bengkel</h3>
@@ -106,8 +106,10 @@
   </div>`;
   const $ = id => root.querySelector("#" + id);
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-  const viaKey = "sam_tawar_via", via = () => localStorage.getItem(viaKey) === "web" ? "web" : "wa";
-  const waUrl = (no, nama) => (via() === "web" ? "https://web.whatsapp.com/send?phone=" + no + "&text=" : "https://wa.me/" + no + "?text=") + encodeURIComponent(msgFor(nama));
+  const viaKey = "sam_tawar_via", via = () => { const v = localStorage.getItem(viaKey); return v === "web" || v === "copy" ? v : "wa"; };
+  const waUrl = (no, nama) => via() === "copy" ? "https://wa.me/" + no : (via() === "web" ? "https://web.whatsapp.com/send?phone=" + no + "&text=" : "https://wa.me/" + no + "?text=") + encodeURIComponent(msgFor(nama));
+  const toast = txt => { let d = document.getElementById("tw-toast"); if (!d) { d = el("div", "tw-toast"); d.id = "tw-toast"; d.setAttribute("role", "status"); document.body.appendChild(d); } d.textContent = txt; d.classList.add("on"); clearTimeout(d._t); d._t = setTimeout(() => d.classList.remove("on"), 5000); };
+  const copyMsg = nama => { const m = msgFor(nama); const ok = () => toast("Pesan sudah disalin. Di WhatsApp, klik kotak ketik lalu tekan Ctrl+V."); const old = () => { const ta = document.createElement("textarea"); ta.value = m; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); let r = false; try { r = document.execCommand("copy"); } catch (x) {} ta.remove(); r ? ok() : toast("Gagal menyalin otomatis. Salin pesan dari kotak naskah."); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(m).then(ok, old); else old(); };
   const msgFor = nama => S.msg.split("{nama}").join(nama || "Bapak/Ibu");
 
   function renderReport() {
@@ -169,7 +171,7 @@
       Object.entries(ST).forEach(([k, t]) => { const o = el("option", "", t); o.value = k; o.selected = k === r.status; sel.appendChild(o); });
       sel.onchange = () => { r.status = sel.value; if (r.status === "dikirim" && !r.tgl) r.tgl = new Date().toLocaleDateString("id-ID"); persistRow(r); renderList(); };
       const a = el("a", "wa", "Kirim WA"); a.href = waUrl(r.no, r.nama); a.target = "_blank"; a.rel = "noopener";
-      a.onclick = () => { if (r.status === "belum") { r.status = "dikirim"; r.tgl = new Date().toLocaleDateString("id-ID"); persistRow(r); setTimeout(renderList, 400); } };
+      a.onclick = () => { if (via() === "copy") copyMsg(r.nama); if (r.status === "belum") { r.status = "dikirim"; r.tgl = new Date().toLocaleDateString("id-ID"); persistRow(r); setTimeout(renderList, 400); } };
       const del = el("button", "del", "Hapus"); del.setAttribute("aria-label", "Hapus " + (r.nama || r.no));
       del.onclick = () => { if (confirm("Hapus " + (r.nama || fmt(r.no)) + " dari daftar?")) { removeRow(r); renderList(); } };
       li.append(who, sel, sw, a, del); ul.appendChild(li);
