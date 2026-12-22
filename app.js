@@ -18,21 +18,22 @@ $("f").onsubmit=async e=>{e.preventDefault();
   else $("e").textContent="Username atau password salah"};
 $("out2").onclick=$("out").onclick=()=>{sessionStorage.removeItem(KEY);$("fr").innerHTML="";$("nav").innerHTML="";show(false)};
 function build(){
-  let g="";H.modules.forEach(m=>{if(m.grup&&m.grup!==g){g=m.grup;const l=document.createElement("div");l.className="grp";l.textContent=g;$("nav").appendChild(l)}
+  let g="";H.modules.forEach(m=>{if(m.sembunyi)return;if(m.grup&&m.grup!==g){g=m.grup;const l=document.createElement("div");l.className="grp";l.textContent=g;$("nav").appendChild(l)}
     const b=document.createElement("button");b.dataset.id=m.id;b.innerHTML=`${ic(m.id,m.ikon)}<span class="nm">${m.nama}</span>${m.tab?EXT:""}`;b.onclick=()=>open(m.id);$("nav").appendChild(b)});
   const home=document.createElement("button");home.dataset.id="home";home.innerHTML=`${ic("home")}<span class="nm">Beranda</span>`;home.onclick=()=>open("home");$("nav").prepend(home);
-  $("home").innerHTML='<div class="eye">RUANG KELOLA ANDA</div><h2>Halo, Admin</h2><p>Pilih yang mau dipantau hari ini.</p><div class="grid">'+H.modules.map((m,i)=>`<button class="tile" data-go="${m.id}"><em>${(m.grup||"Utama").toUpperCase()}</em>${ic(m.id,m.ikon)}<b>${m.nama}${m.tab?EXT:""}</b><small>${m.ket}</small></button>`).join("")+'</div><div id="attn"></div><h3 class="sec">Ringkasan</h3><div class="stats" id="stats"></div>';
+  $("home").innerHTML='<div class="eye">RUANG KELOLA ANDA</div><h2>Halo, Admin</h2><p>Pilih yang mau dipantau hari ini.</p><div class="grid">'+H.modules.filter(m=>!m.sembunyi).map((m,i)=>`<button class="tile" data-go="${m.id}"><em>${(m.grup||"Utama").toUpperCase()}</em>${ic(m.id,m.ikon)}<b>${m.nama}${m.tab?EXT:""}</b><small>${m.ket}</small></button>`).join("")+'</div><div id="attn"></div><h3 class="sec">Ringkasan</h3><div class="stats" id="stats"></div>';
   document.dispatchEvent(new Event("hubhome"));
   $("home").onclick=e=>{const t=e.target.closest("[data-go]");if(t)open(t.dataset.go)};
   const h0=location.hash.slice(1);open(H.modules.some(x=>x.id===h0&&!x.tab)?h0:"home")}
 function open(id){
+  const stOn=id==="member"||id==="promo";$("subtabs").classList.toggle("hid",!stOn);if(stOn)[...$("subtabs").children].forEach(b=>b.classList.toggle("on",b.dataset.st===id));
   $("note").style.display=(id==="home"||(H.modules.find(x=>x.id===id)||{}).panel)?"none":""; // catatan iframe tidak relevan di Beranda dan panel
   if(id==="home"){[...$("nav").querySelectorAll("button")].forEach(b=>b.classList.toggle("on",b.dataset.id==="home"));[...$("fr").children].forEach(f=>f.classList.add("hid"));
     $("t").textContent="Beranda";$("k").textContent="Semua pantauan Sumber Abadi";$("ext").classList.add("hid");$("rl").classList.add("hid");$("ld").classList.add("hid");$("home").classList.remove("hid");history.replaceState(null,"","#home");return}
   $("home").classList.add("hid");$("ext").classList.remove("hid");$("rl").classList.remove("hid");
   const m=H.modules.find(x=>x.id===id)||H.modules[0];
   if(m.panel){
-    [...$("nav").querySelectorAll("button")].forEach(b=>b.classList.toggle("on",b.dataset.id===m.id));
+    [...$("nav").querySelectorAll("button")].forEach(b=>b.classList.toggle("on",b.dataset.id===(m.nav||m.id)));
     [...$("fr").children].forEach(f=>f.classList.add("hid"));
     $("t").textContent=m.nama;$("k").textContent=m.ket;$("ext").classList.add("hid");$("rl").classList.add("hid");$("ld").classList.add("hid");
     $("panel-"+m.id).classList.remove("hid");history.replaceState(null,"","#"+m.id);
@@ -49,3 +50,4 @@ show(sessionStorage.getItem(KEY)==="1");
 if(localStorage.getItem("sam_note")){$("note").classList.add("hid")}
 $("nx").onclick=()=>{localStorage.setItem("sam_note","1");$("note").classList.add("hid")};
 $("bell").onclick=()=>open("pesanan");
+$("subtabs").onclick=e=>{const b=e.target.closest("[data-st]");if(b)open(b.dataset.st)};

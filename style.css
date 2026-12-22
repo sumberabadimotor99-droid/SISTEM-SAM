@@ -466,3 +466,9 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
   .pm-card .tw-act .pm-wa{font-size:12.5px}
 }
 @media(max-width:720px){.pm>.tw-box>.tw-act{grid-template-columns:1fr}}
+/* ===== Tab Member | Promo Toko ===== */
+.subtabs{display:flex;gap:8px;padding:8px 16px;background:var(--paper);border-bottom:1px solid var(--line)}
+.subtabs.hid{display:none}
+.subtabs button{min-height:40px;padding:6px 18px;border:1px solid var(--line);border-radius:99px;background:var(--paper);font:inherit;font-size:14px;font-weight:700;color:var(--mut);cursor:pointer}
+.subtabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+@media(max-width:720px){.subtabs{padding:6px 10px}.subtabs button{flex:1;font-size:13px}}
