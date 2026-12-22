@@ -10,6 +10,7 @@
   const wilNewKey = "sam_tawar_wil", wilNew = () => { const v = localStorage.getItem(wilNewKey) || ""; return WIL.includes(v) ? v : ""; };
   const NASKAH = "Halo {nama}! \u{1f44b}\n\nPerkenalkan, saya Nelta dari SUMBER ABADI MOTOR Samarinda. Kami perwakilan distributor Petroasia, Shell, Luminaire, Scorch, HOT53, Kingland & Gentire.\n\nKami menyediakan berbagai sparepart dan kebutuhan motor dengan harga grosir yang kompetitif. Oli mesin mulai dari 40 ribuan, cocok untuk dijual kembali dan menambah keuntungan usaha Kakak.\n\nKenapa pilih produk kami?\n\u{2705} Harga bersahabat, peluang cuan lebih besar\n\u{2705} Kualitas top dan sudah terbukti\n\u{2705} Produk 100% ORIGINAL\n\u{2705} Dipakai juga di bengkel Sumber Abadi Motor sendiri, jadi kualitasnya sudah kami percaya dan buktikan\n\nKami berharap bisa menjalin kerja sama yang baik, baik untuk kebutuhan bengkel maupun usaha jual kembali.\n\nIzin ya Kak, kami kirimkan katalog produk dan harga grosirnya. \u{1f60a}\n\nSalam,\nSUMBER ABADI MOTOR";
   const EMO = ["\u{1f44b}", "\u{2705}", "\u{1f60a}", "\u{1f64f}", "\u{1f525}", "\u{1f4e6}"];
+  const SEL = new Set();
   let S = { msg: DEF_MSG, rows: [], filter: "semua", q: "", fw: "semua", page: 0 };
   try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch {}
   let synced = false, unsubs = [], localBackup = [], upDone = false, msgTimer = 0;
@@ -97,6 +98,12 @@
       <div class="tw-up" id="tw-up" hidden></div>
       <div class="tw-tools"><div class="tw-tabs" role="tablist" id="tw-tabs"></div><select id="tw-wf" aria-label="Filter daerah"></select><input id="tw-q" type="search" placeholder="Cari nama atau nomor" aria-label="Cari"></div>
       <div class="tw-bulk"><label for="tw-wset">Atur daerah untuk yang tampil:</label><select id="tw-wset"></select><button id="tw-wapply" type="button">Terapkan</button></div>
+      <div class="tw-selbar" id="tw-lsel">
+        <button id="tw-lall" type="button">Pilih semua yang tampil</button>
+        <button id="tw-lpage" type="button">Pilih halaman ini</button>
+        <button id="tw-lnone" type="button">Batal pilih</button>
+        <button id="tw-ldel" type="button" class="danger" disabled>Hapus terpilih (0)</button>
+      </div>
       <div class="tw-pg" id="tw-pg1"></div>
       <ul class="tw-list" id="tw-list"></ul>
       <div class="tw-pg" id="tw-pg2"></div>
@@ -144,6 +151,9 @@
     const wc = { semua: S.rows.length, "": S.rows.filter(r => !r.wil).length }; WIL.forEach(w => wc[w] = S.rows.filter(r => r.wil === w).length);
     const wf = $("tw-wf"); wf.textContent = ""; [["semua", "Semua daerah"], ...WIL.map(w => [w, w]), ["", "Belum diatur"]].forEach(([k, n]) => { const o = el("option", "", n + " (" + wc[k] + ")"); o.value = k; wf.appendChild(o); }); wf.value = S.fw;
     const rows = S.rows.map(r => ({ r })).filter(({ r }) => (S.filter === "semua" || r.status === S.filter) && (S.fw === "semua" || (r.wil || "") === S.fw) && (!q || (r.nama || "").toLowerCase().includes(q) || (qd && r.no.includes(qd))));
+    const fk = S.filter + "|" + S.fw + "|" + S.q; if (S._fk !== fk) { SEL.clear(); S._fk = fk; }
+    const have = new Set(S.rows.map(r => r.no)); [...SEL].forEach(n => { if (!have.has(n)) SEL.delete(n); });
+    S._vis = rows.map(x => x.r);
     const ul = $("tw-list"); ul.textContent = "";
     if (!rows.length) ul.appendChild(el("li", "tw-empty", S.rows.length ? "Tidak ada yang cocok." : "Daftar masih kosong. Tempel nomor di langkah 2."));
     const PER = 50, pages = Math.max(1, Math.ceil(rows.length / PER));
@@ -161,8 +171,11 @@
       const info = el("span", "tw-pgi", (from + 1) + "–" + Math.min(from + PER, rows.length) + " dari " + rows.length);
       pg.append(prev, sel, next, info);
     });
-    rows.slice(from, from + PER).forEach(({ r }) => {
-      const li = el("li", "tw-row s-" + r.status), who = el("div", "who");
+    const pageRows = rows.slice(from, from + PER).map(x => x.r); S._pg = pageRows;
+    const updLsel = () => { const n = S._vis.filter(r => SEL.has(r.no)).length; $("tw-ldel").textContent = "Hapus terpilih (" + n + ")"; $("tw-ldel").disabled = !n; $("tw-lall").textContent = "Pilih semua yang tampil (" + S._vis.length + ")"; $("tw-lsel").hidden = !S._vis.length; };
+    let lastP = -1;
+    rows.slice(from, from + PER).forEach(({ r }, ix) => {
+      const li = el("li", "tw-row s-" + r.status + (SEL.has(r.no) ? " sel" : "")), who = el("div", "who");
       who.append(el("b", "", r.nama || "Tanpa nama"), el("span", "", fmt(r.no) + (r.wil ? "  ·  " + r.wil : "") + (r.tgl && r.status === "dikirim" ? "  ·  dikirim " + r.tgl : "")));
       const sw = el("select"); sw.setAttribute("aria-label", "Daerah " + (r.nama || r.no));
       [["", "Daerah?"], ...WIL.map(w => [w, w])].forEach(([k, n]) => { const o = el("option", "", n); o.value = k; o.selected = k === (r.wil || ""); sw.appendChild(o); });
@@ -174,8 +187,12 @@
       a.onclick = () => { if (via() === "copy") copyMsg(r.nama); if (r.status === "belum") { r.status = "dikirim"; r.tgl = new Date().toLocaleDateString("id-ID"); persistRow(r); setTimeout(renderList, 400); } };
       const del = el("button", "del", "Hapus"); del.setAttribute("aria-label", "Hapus " + (r.nama || r.no));
       del.onclick = () => { if (confirm("Hapus " + (r.nama || fmt(r.no)) + " dari daftar?")) { removeRow(r); renderList(); } };
-      li.append(who, sel, sw, a, del); ul.appendChild(li);
+      const hd = el("div", "hd"), pk = el("label", "pk"), cb = el("input"); cb.type = "checkbox"; cb.checked = SEL.has(r.no); cb.setAttribute("aria-label", "Pilih " + (r.nama || r.no)); pk.appendChild(cb);
+      cb.onclick = e => { const on = cb.checked; if (e.shiftKey && lastP > -1) { const [x, y] = [Math.min(ix, lastP), Math.max(ix, lastP)]; for (let k = x; k <= y; k++) { on ? SEL.add(pageRows[k].no) : SEL.delete(pageRows[k].no); } renderList(); } else { on ? SEL.add(r.no) : SEL.delete(r.no); li.classList.toggle("sel", on); updLsel(); } lastP = ix; };
+      hd.append(pk, who);
+      li.append(hd, sel, sw, a, del); ul.appendChild(li);
     });
+    updLsel();
   }
 
   const prev = () => { $("tw-prev").textContent = "Contoh hasil: " + msgFor("Bengkel Maju"); const bad = /\uFFFD/.test(S.msg), m = $("tw-badmsg"); m.hidden = !bad; m.textContent = bad ? "Ada karakter rusak (\uFFFD) di naskah, biasanya emoji yang gagal tertempel. Hapus tanda itu lalu ketuk emoji di atas, atau tekan tombol \"Pakai naskah Sumber Abadi\"." : ""; };
@@ -240,6 +257,15 @@
     pending = check(it); renderReport();
   };
   resetGrid();
+  $("tw-lall").onclick = () => { S._vis.forEach(r => SEL.add(r.no)); renderList(); };
+  $("tw-lpage").onclick = () => { (S._pg || []).forEach(r => SEL.add(r.no)); renderList(); };
+  $("tw-lnone").onclick = () => { SEL.clear(); renderList(); };
+  $("tw-ldel").onclick = () => {
+    const del = S._vis.filter(r => SEL.has(r.no)); if (!del.length) return;
+    if (!confirm("Hapus " + del.length + " bengkel terpilih dari daftar? Ekspor CSV dulu kalau perlu cadangan.")) return;
+    if (useSync()) window.HubSync.batchDel("tawar", del.map(r => r.no)); else { const gone = new Set(del.map(r => r.no)); S.rows = S.rows.filter(r => !gone.has(r.no)); save(); }
+    SEL.clear(); renderList();
+  };
   $("tw-q").oninput = e => { S.q = e.target.value; S.page = 0; renderList(); };
   const fillWil = (sel, first) => { [[first[0], first[1]], ...WIL.map(w => [w, w])].forEach(([k, n]) => { const o = el("option", "", n); o.value = k; sel.appendChild(o); }); };
   fillWil($("tw-wnew"), ["", "Belum diatur"]); $("tw-wnew").value = wilNew(); $("tw-wnew").onchange = e => localStorage.setItem(wilNewKey, e.target.value);

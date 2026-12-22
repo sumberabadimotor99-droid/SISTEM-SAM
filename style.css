@@ -311,3 +311,9 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 .tw-badmsg[hidden]{display:none}
 .tw-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);max-width:min(92vw,460px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:var(--rc);font-size:15px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.25s;z-index:99}
 .tw-toast.on{opacity:1;transform:translate(-50%,0)}
+.tw-row .hd{display:flex;align-items:center;gap:10px;min-width:0}
+.tw-row .pk{display:grid;place-items:center;min-width:32px;min-height:44px;cursor:pointer;margin:0}
+.tw-row .pk input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--red-d)}
+.tw-row.sel{background:var(--tint)}
+#tw-lsel[hidden]{display:none}
+@media(max-width:860px){.tw-row .hd{grid-column:1/-1}}
