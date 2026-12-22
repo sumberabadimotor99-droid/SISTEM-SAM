@@ -403,3 +403,38 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
   .sync-form span,.sync-form .sync-show{font-size:13px}
   .sync-form em{font-size:12px}
 }
+/* ===== HP: susunan baru daftar bengkel ===== */
+.tw-row .more{display:contents}
+.tw-row .wa{order:2}.tw-row .del{order:3}
+.tw-row .tg,.tw-ptoggle{display:none}
+@media(max-width:720px){
+  .sec.fold{display:flex;justify-content:space-between;align-items:center;cursor:pointer;min-height:36px}
+  .sec.fold::after{content:"\25BE";font-size:14px;color:var(--mut)}
+  .tw-box.cl .sec.fold::after{content:"\25B8"}
+  .tw-box.cl>*:not(.sec){display:none}
+  .tw-ptoggle{display:block;width:100%;min-height:44px;margin:6px 0;border:1px dashed var(--dot);border-radius:var(--r);background:var(--paper);font:inherit;font-size:13px;font-weight:600;color:var(--ink)}
+  .tw-box.picking .tw-ptoggle{background:var(--ink);color:#fff;border-style:solid;border-color:var(--ink)}
+  #tw-lsel,.tw-bulk{display:none}
+  .picking #tw-lsel{display:grid}
+  .picking .tw-bulk{display:grid}
+  #tw-lsel[hidden]{display:none}
+  #tw-pg1{display:none}
+  .tw-row .pk{display:none}
+  .picking .tw-row .pk{display:grid}
+  .tw-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;align-items:center}
+  .tw-row .hd{grid-column:1;grid-row:1}
+  .tw-row .wa{grid-column:2;grid-row:1;order:0;width:auto;min-width:92px;min-height:44px;padding:8px 14px}
+  .tw-row .tg{display:block;grid-column:1/-1;grid-row:2;justify-self:start;min-height:32px;padding:2px 0;border:0;background:none;font:inherit;font-size:12px;color:var(--mut);text-align:left}
+  .tw-row.s-dikirim .tg{color:#2f7d4f}
+  .tw-row .more{display:none;grid-column:1/-1;grid-row:3;grid-template-columns:1fr 1fr;gap:8px;padding:4px 0 2px}
+  .tw-row.open .more{display:grid}
+  .tw-row .more .del{grid-column:1/-1;order:0}
+  .tw-row.s-dikirim .wa{background:var(--dot);color:#fff}
+}
+@media(max-width:720px){
+  .tw-box.cl #tw-prev,.tw-box.cl .tw-badmsg{display:none}
+  .tw-box.cl .sec{margin-bottom:0}
+  .tw-row .tg{min-height:26px}
+  .tw-row.s-dikirim .wa{background:var(--paper);color:var(--red-d);border:1.5px solid var(--tint-b)}
+}
+@media(max-width:720px){.tw-emo span{flex:0 0 100%}.tw-box.cl{padding-bottom:12px}}

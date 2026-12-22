@@ -98,6 +98,7 @@
       <div class="tw-up" id="tw-up" hidden></div>
       <div class="tw-tools"><div class="tw-tabs" role="tablist" id="tw-tabs"></div><select id="tw-wf" aria-label="Filter daerah"></select><input id="tw-q" type="search" placeholder="Cari nama atau nomor" aria-label="Cari"></div>
       <div class="tw-bulk"><label for="tw-wset">Atur daerah untuk yang tampil:</label><select id="tw-wset"></select><button id="tw-wapply" type="button">Terapkan</button></div>
+      <button type="button" class="tw-ptoggle" id="tw-ptoggle">Pilih beberapa bengkel (untuk hapus / ubah daerah)</button>
       <div class="tw-selbar" id="tw-lsel">
         <button id="tw-lall" type="button">Pilih semua yang tampil</button>
         <button id="tw-lpage" type="button">Pilih halaman ini</button>
@@ -190,7 +191,10 @@
       const hd = el("div", "hd"), pk = el("label", "pk"), cb = el("input"); cb.type = "checkbox"; cb.checked = SEL.has(r.no); cb.setAttribute("aria-label", "Pilih " + (r.nama || r.no)); pk.appendChild(cb);
       cb.onclick = e => { const on = cb.checked; if (e.shiftKey && lastP > -1) { const [x, y] = [Math.min(ix, lastP), Math.max(ix, lastP)]; for (let k = x; k <= y; k++) { on ? SEL.add(pageRows[k].no) : SEL.delete(pageRows[k].no); } renderList(); } else { on ? SEL.add(r.no) : SEL.delete(r.no); li.classList.toggle("sel", on); updLsel(); } lastP = ix; };
       hd.append(pk, who);
-      li.append(hd, sel, sw, a, del); ul.appendChild(li);
+      const more = el("div", "more"); more.append(sel, sw, del);
+      const tg = el("button", "tg", (ST[r.status] || "") + (r.status === "dikirim" && r.tgl ? " " + r.tgl : "") + "  ·  ubah \u25BE"); tg.type = "button"; tg.setAttribute("aria-expanded", "false");
+      tg.onclick = () => { const o = li.classList.toggle("open"); tg.setAttribute("aria-expanded", o); };
+      li.append(hd, tg, more, a); ul.appendChild(li);
     });
     updLsel();
   }
@@ -257,6 +261,9 @@
     pending = check(it); renderReport();
   };
   resetGrid();
+  const box = $("tw-ptoggle").closest(".tw-box");
+  $("tw-ptoggle").onclick = () => { const on = box.classList.toggle("picking"); $("tw-ptoggle").textContent = on ? "Selesai memilih" : "Pilih beberapa bengkel (untuk hapus / ubah daerah)"; if (!on) { SEL.clear(); renderList(); } };
+  root.querySelectorAll(".tw-box").forEach((b, i) => { if (i > 1) return; const h = b.querySelector(".sec"); h.classList.add("fold"); h.setAttribute("role", "button"); h.tabIndex = 0; const tgl = () => b.classList.toggle("cl"); h.onclick = tgl; h.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tgl(); } }; if (matchMedia("(max-width:720px)").matches && S.rows.length) b.classList.add("cl"); });
   $("tw-lall").onclick = () => { S._vis.forEach(r => SEL.add(r.no)); renderList(); };
   $("tw-lpage").onclick = () => { (S._pg || []).forEach(r => SEL.add(r.no)); renderList(); };
   $("tw-lnone").onclick = () => { SEL.clear(); renderList(); };
