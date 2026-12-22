@@ -39,6 +39,8 @@ window.HUB = {
       ket: "Pantau pesanan. Ubah harga di menu Daftar Harga" },
     { grup: "Bengkel", id: "member", nama: "Member & Chat", ikon: "👥", url: "member-baru/",
       ket: "Member yang sudah daftar + kirim chat WhatsApp" },
+    { grup: "Bengkel", id: "promo", nama: "Promo Toko", ikon: "", url: "",
+      ket: "Daftar promo (cuci motor, servis CVT, dll) dan teks pesannya. Bisa diganti kapan saja", panel: true },
     // panel:true = halaman buatan hub sendiri (tidak membuka situs luar). tab:true = dibuka di tab baru.
     { grup: "Alat", id: "spin", nama: "Spin Giveaway", ikon: "", url: "",
       ket: "Putar hadiah atau pemenang. Daftar diisi sendiri", panel: true },

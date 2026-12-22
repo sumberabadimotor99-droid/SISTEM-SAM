@@ -438,3 +438,31 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
   .tw-row.s-dikirim .wa{background:var(--paper);color:var(--red-d);border:1.5px solid var(--tint-b)}
 }
 @media(max-width:720px){.tw-emo span{flex:0 0 100%}.tw-box.cl{padding-bottom:12px}}
+/* ===== Promo Toko ===== */
+.pm-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:14px}
+.pm-card{border:1px solid var(--line);border-radius:var(--rc);background:var(--paper);padding:14px 16px}
+.pm-card.off{background:#faf9f7}.pm-card.off .pm-head b{color:var(--mut)}
+.pm-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pm-head b{font-size:18px;overflow-wrap:anywhere}
+.pm-st{min-height:36px;padding:4px 14px;border:1px solid var(--line);border-radius:99px;background:var(--paper);font:inherit;font-size:13px;font-weight:700;color:var(--mut);cursor:pointer;flex:none}
+.pm-st.on{background:#e8f4ec;border-color:#b9dcc5;color:#2f7d4f}
+.pm-sisa{display:block;color:var(--red-d);font-size:13px;font-weight:600;min-height:1em;margin:2px 0 4px}
+.pm-card label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+.pm-card input[type=text],.pm-card input[type=date],.pm-card textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:#fff;font:inherit;font-size:15px;color:var(--ink)}
+.pm-card textarea{resize:vertical;line-height:1.45}
+.pm-msg{background:#fbfaf8!important}
+.pm-note{display:block;color:var(--mut);font-size:13px;margin:4px 0}
+.pm-card .tw-act .btn{min-width:150px}
+.pm-wa{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);color:var(--ink);font-weight:600;font-size:14px;text-decoration:none}
+.pm-wa:hover{border-color:var(--red);color:var(--red-d)}
+.pm-card .del{min-height:44px;padding:8px 10px;border:0;background:none;color:var(--red-d);text-decoration:underline;font-size:13px;cursor:pointer}
+@media(max-width:720px){
+  .pm-card{padding:12px}
+  .pm-head b{font-size:15px}
+  .pm-card label{font-size:13px}
+  .pm-card input[type=text],.pm-card input[type=date],.pm-card textarea{font-size:15px}
+  .pm-card .tw-act .btn,.pm-card .tw-act button,.pm-card .pm-wa{width:100%;justify-content:center;text-align:center}
+  .pm-card .tw-act .btn{grid-column:1/-1}
+  .pm-card .tw-act .pm-wa{font-size:12.5px}
+}
+@media(max-width:720px){.pm>.tw-box>.tw-act{grid-template-columns:1fr}}
