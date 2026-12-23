@@ -485,3 +485,19 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 .pm-m.done .wa{background:var(--paper);color:var(--red-d);border:1.5px solid var(--tint-b)}
 #pm-sendbody>button:not(.btn){min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);font-size:13px;font-weight:600;cursor:pointer}
 @media(max-width:720px){#pm-sendbody label{font-size:13px}.pm-m .who b{font-size:14.5px}.pm-m .wa{font-size:14px}}
+/* ===== Notifikasi pesanan ===== */
+.nt-box{background:var(--paper);border:1px solid var(--line);border-radius:var(--rc);padding:14px 16px;margin:16px 0;max-width:640px}
+.nt-box b{display:block;font-size:15px;margin-bottom:4px}.nt-box span{display:block;font-size:14px;color:var(--mut);line-height:1.45}
+.nt-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.nt-row button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.nt-row .btn{width:auto;margin:0}
+.nt-snd{display:flex;align-items:center;gap:6px;font-size:14px;margin:0}
+.nt-banner{position:fixed;left:50%;top:12px;transform:translate(-50%,-140%);z-index:120;width:min(94vw,520px);background:var(--ink);color:#fff;border-radius:var(--rc);padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:transform .3s}
+.nt-banner.on{transform:translate(-50%,0)}
+.nt-t{display:flex;flex-direction:column}.nt-t b{font-size:17px}.nt-t span{font-size:14px;opacity:.85}
+.nt-banner .btn{width:auto;margin:0;padding:10px 16px;min-height:44px}
+.nt-x{grid-column:1/-1;justify-self:end;background:none;border:0;color:#fff;opacity:.7;text-decoration:underline;font-size:13px;cursor:pointer}
+.nt-row .btn{background:var(--red);border-color:var(--red);color:#fff}
+.nt-row .btn:hover{background:var(--red-d)}
+.nt-snd input{width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:var(--red-d)}
+.nt-snd{white-space:nowrap}

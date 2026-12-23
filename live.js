@@ -16,8 +16,11 @@ const SERVICES = {
   pesanan: {
     label: "Pesanan", hint: "Masuk dengan akun admin harga-grosir",
     listen(db, set) {
+      let first = true;
       return onSnapshot(query(collection(db, "orders"), orderBy("at", "desc"), limit(200)), snap => {
         const o = snap.docs.map(d => d.data());
+        if (!first && window.HubNotify) { const nw = snap.docChanges().filter(c => c.type === "added" && c.doc.data().status === "baru").map(c => c.doc.data()); if (nw.length) window.HubNotify.orders(nw); }
+        first = false;
         const baru = o.filter(x => x.status === "baru").length;
         const hari = o.filter(x => x.at && sameDay(x.at) && x.status !== "batal");
         set({ st: "ok", baru, hari: hari.length, omzet: hari.reduce((t, x) => t + (x.total || 0), 0) });
