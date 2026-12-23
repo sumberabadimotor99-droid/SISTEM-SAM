@@ -69,6 +69,14 @@
       }
     }
     box.appendChild(row);
+    // notifikasi saat hub tertutup: lewat aplikasi ntfy (gratis). Kode topik hanya disimpan di perangkat ini, tidak di repo.
+    const d = el("details", "nt-ntfy"); const sm = el("summary", "", "Notifikasi saat hub ditutup (aplikasi ntfy)"); d.appendChild(sm);
+    const ol = el("ol"); ["Pasang aplikasi ntfy (gratis) di HP, dari Play Store atau App Store.", "Buka ntfy, tekan +, lalu tulis kode topik dari pemilik dan tekan Berlangganan.", "Setiap ada pesanan baru, HP berbunyi walau hub dan browser tertutup. Pasang ini di HP pemilik dan karyawan."].forEach(x => ol.appendChild(el("li", "", x))); d.appendChild(ol);
+    const inp = el("input"); inp.type = "text"; inp.placeholder = "Tempel kode topik di sini untuk uji coba"; inp.autocomplete = "off"; inp.autocapitalize = "none"; inp.spellcheck = false; inp.value = localStorage.getItem("sam_ntfy") || ""; inp.setAttribute("aria-label", "Kode topik ntfy");
+    const bt = el("button", "", "Kirim notifikasi percobaan"); bt.type = "button"; const msg = el("small", "", "");
+    bt.onclick = async () => { const v = inp.value.trim().replace(/[^A-Za-z0-9_-]/g, ""); if (!v) { msg.textContent = "Isi kode topik dulu."; return; } localStorage.setItem("sam_ntfy", v); msg.textContent = "Mengirim…";
+      try { const r = await fetch("https://ntfy.sh/" + v, { method: "POST", headers: { Title: "Percobaan notifikasi", Priority: "high", Tags: "bell" }, body: "Kalau ini muncul di HP, notifikasi saat hub tertutup sudah jalan." }); msg.textContent = r.ok ? "Terkirim. Cek HP yang sudah memasang ntfy." : "Gagal mengirim (kode " + r.status + ")."; } catch { msg.textContent = "Gagal mengirim. Cek koneksi internet."; } };
+    d.append(inp, bt, msg); box.appendChild(d);
   }
   document.addEventListener("hubhome", paint);
   window.HubNotify = { orders: alertNew, enable, paint };

@@ -501,3 +501,9 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 .nt-row .btn:hover{background:var(--red-d)}
 .nt-snd input{width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:var(--red-d)}
 .nt-snd{white-space:nowrap}
+.nt-ntfy{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.nt-ntfy summary{cursor:pointer;font-weight:700;font-size:14px;min-height:36px;display:flex;align-items:center}
+.nt-ntfy ol{margin:6px 0 10px;padding-left:20px;font-size:14px;color:var(--mut);line-height:1.5}
+.nt-ntfy input{display:block;width:100%;box-sizing:border-box;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);font:inherit;font-size:15px;margin-bottom:8px}
+.nt-ntfy button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.nt-ntfy small{display:block;margin-top:8px;color:var(--mut);font-size:13px}
