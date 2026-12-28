@@ -160,7 +160,7 @@ table.rek tr.day td{background:var(--soft);font-weight:700;border-bottom:0}
       <p id="exInfo">Menghitung…</p>
       <div class="row">
         <button class="primary" id="exNew" type="button">Unduh CSV member baru</button>
-        <button id="exAll" type="button">Unduh semua member</button>
+        <button id="exAll" type="button" hidden>Unduh semua member</button>
       </div>
       <div id="exAsk" hidden style="margin-top:12px">
         <p id="exAskText"></p>
@@ -359,7 +359,7 @@ function renderMembers(){
 function renderExport(){
   const baru = members.filter(m => !m.diIseller).length;
   $("exInfo").textContent = !members.length ? "Belum ada member."
-    : baru ? `${baru} member belum masuk iSeller. Unduh CSV-nya, lalu impor di iSeller (Pelanggan → Impor).`
+    : baru ? `${baru} member belum masuk iSeller. Tekan tombol di bawah: yang diunduh hanya yang belum masuk, lalu impor di iSeller (Pelanggan → Impor).`
     : "Semua member sudah masuk iSeller. Tidak ada yang perlu diimpor.";
   $("exNew").disabled = !baru;
 }
@@ -673,6 +673,8 @@ function mulaiEkspor(list, label){
   $("exMsg").textContent = `File berisi ${list.length} member sudah diunduh.`;
   if (exPending.length) { $("exAskText").textContent = `Setelah berhasil di-import di iSeller, tandai ${exPending.length} member ini sebagai sudah masuk supaya tidak ikut lagi di ekspor berikutnya.`; $("exAsk").hidden = false; }
   else $("exAsk").hidden = true;
+  /* unduh member baru: langsung ditandai sudah masuk iSeller supaya klik berikutnya tidak dobel. Salah? tekan "Batalkan tanda barusan". */
+  if (label === "baru" && exPending.length && db) $("exMark").onclick();
 }
 $("exNew").onclick = () => mulaiEkspor(members.filter(m => !m.diIseller), "baru");
 $("exAll").onclick = () => mulaiEkspor(members, "semua");
