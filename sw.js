@@ -1,4 +1,6 @@
 // Service worker hub: hanya untuk menampilkan notifikasi pesanan baru (tidak menyimpan cache, tidak mengubah halaman).
+// Pengait fetch kosong: syarat pemasangan sebagai aplikasi di sebagian browser; tidak menyimpan cache.
+self.addEventListener("fetch", () => {});
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("notificationclick", e => {
