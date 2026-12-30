@@ -1,4 +1,4 @@
-// Promo Toko: daftar promo (cuci motor, servis CVT, dll) + teks pesan WhatsApp yang bisa diganti kapan saja.
+// Promo Bengkel: daftar promo (cuci motor, servis CVT, dll) + teks pesan WhatsApp yang bisa diganti kapan saja.
 // Hub TIDAK mengirim apa pun: pemilik menyalin pesan lalu menempelnya sendiri (misalnya ke Siaran WhatsApp Business).
 // Tersimpan di browser; kalau penyimpanan bersama aktif, dibagi ke semua karyawan lewat dokumen meta/promo.
 (() => {
@@ -9,7 +9,9 @@
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const tglId = s => { const d = new Date(s + "T00:00:00"); return isNaN(d) ? "" : d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }); };
   const sisa = s => { if (!s) return ""; const d = new Date(s + "T23:59:59"); if (isNaN(d)) return ""; const n = Math.ceil((d - new Date()) / 864e5); return n < 0 ? "Sudah berakhir" : n === 0 ? "Berakhir hari ini" : "Sisa " + n + " hari"; };
-  const gen = p => "Halo Kak {nama}!\n\nAda PROMO " + (p.judul || "...") + " di SUMBER ABADI MOTOR Samarinda.\n" + (p.isi ? "\n" + p.isi + "\n" : "") + (p.sampai ? "\nBerlaku sampai " + tglId(p.sampai) + ".\n" : "") + "\nYuk mampir ke bengkel kami. Kami tunggu ya Kak.\n\nSalam,\nSUMBER ABADI MOTOR";
+  const paketTxt = p => (p.paket || []).filter(k => k.nama || k.harga || k.isi).map(k => "\n*" + [k.nama, k.harga].filter(Boolean).join(" - ") + "*\n" + String(k.isi || "").split("\n").map(s => s.trim()).filter(Boolean).map(s => "- " + s).join("\n")).join("\n");
+  const kapan = p => p.mulai && p.sampai ? "Berlaku tanggal " + tglId(p.mulai) + " sampai " + tglId(p.sampai) + "." : p.sampai ? "Berlaku sampai " + tglId(p.sampai) + "." : p.mulai ? "Mulai tanggal " + tglId(p.mulai) + "." : "";
+  const gen = p => "Halo Kak {nama}!\n\nAda PROMO " + (p.judul || "...") + " di SUMBER ABADI MOTOR Samarinda.\n" + (p.isi ? "\n" + p.isi + "\n" : "") + (paketTxt(p) ? paketTxt(p) + "\n" : "") + (kapan(p) ? "\n" + kapan(p) + "\n" : "") + "\nYuk mampir ke bengkel kami. Kami tunggu ya Kak.\n\nSalam,\nSUMBER ABADI MOTOR";
   const fill = (msg, nama) => nama ? (msg || "").split("{nama}").join(nama) : (msg || "").split(" {nama}").join("").split("{nama}").join("");
   let list = [];
   try { list = JSON.parse(localStorage.getItem(KEY) || "[]"); if (!Array.isArray(list)) list = []; } catch { list = []; }
@@ -22,8 +24,8 @@
   <div class="tw pm">
     <div class="sync" data-sync></div>
     <section class="tw-box">
-      <h3 class="sec">Promo yang sedang berjalan</h3>
-      <p class="tw-hint">Tambah promo, isi detailnya, lalu tekan <b>Salin pesan</b> dan tempel di WhatsApp (misalnya Siaran WhatsApp Business ke member). Kalau promo ganti, ubah teksnya di sini. Tidak perlu menulis ulang dari awal.</p>
+      <h3 class="sec">Promo Bengkel</h3>
+      <p class="tw-hint">Ini khusus promo bengkel (servis, cuci motor, paket, dll), terpisah dari promo ulang tahun dan tanggal kembar di Promo Member. Tambah promo, isi detailnya (boleh pakai daftar paket), lalu tekan <b>Salin pesan</b> dan tempel di WhatsApp (misalnya Siaran WhatsApp Business ke member). Kalau promo ganti, ubah teksnya di sini. Tidak perlu menulis ulang dari awal.</p>
       <div class="tw-act"><button class="btn" id="pm-add" type="button">+ Tambah promo</button></div>
       <ul class="pm-list" id="pm-list"></ul>
     </section>
@@ -49,12 +51,29 @@
       const inJ = el("input"); inJ.type = "text"; inJ.value = p.judul || ""; inJ.placeholder = "Contoh: Servis CVT Rp25.000";
       const inI = el("textarea"); inI.rows = 2; inI.value = p.isi || ""; inI.placeholder = "Detail promo, misalnya: Servis CVT lengkap cuma Rp25.000, gratis cek kampas";
       const inS = el("input"); inS.type = "date"; inS.value = p.sampai || "";
+      const inM = el("input"); inM.type = "date"; inM.value = p.mulai || "";
+      const pk = el("div", "pm-pk"); p.paket = Array.isArray(p.paket) ? p.paket : [];
       const msg = el("textarea", "pm-msg"); msg.rows = 8; msg.value = p.pesan || ""; msg.setAttribute("aria-label", "Teks pesan WhatsApp");
-            const upd = (k, v) => { p[k] = v; p.t = Date.now(); push(); renderList(); };
+            const upd = (k, v) => { const was = !p.pesan || p.pesan === gen(p); p[k] = v; p.t = Date.now(); if (was) { p.pesan = gen(p); msg.value = p.pesan; } push(); renderList(); };
       inJ.oninput = () => { upd("judul", inJ.value); head.firstChild.textContent = inJ.value || "Promo tanpa judul"; };
       inJ.onchange = () => renderSend();
       inI.oninput = () => upd("isi", inI.value);
       inS.onchange = () => { upd("sampai", inS.value); sub.textContent = sisa(p.sampai); };
+      inM.onchange = () => upd("mulai", inM.value);
+      const drawPk = () => {
+        pk.textContent = "";
+        p.paket.forEach((k, ix) => {
+          const row = el("div", "pm-pkrow");
+          const a = el("input"); a.type = "text"; a.placeholder = "Nama paket, misal: Paket 1"; a.value = k.nama || ""; a.oninput = () => upd("paket", p.paket.map((x, y) => y === ix ? { ...x, nama: a.value } : x));
+          const h = el("input"); h.type = "text"; h.placeholder = "Harga, misal: Rp100rb"; h.value = k.harga || ""; h.oninput = () => upd("paket", p.paket.map((x, y) => y === ix ? { ...x, harga: h.value } : x));
+          const s = el("textarea"); s.rows = 3; s.placeholder = "Isi paket, satu baris satu item:\nServis CVT\nOli mesin 0,8L\nOli gardan"; s.value = k.isi || ""; s.oninput = () => upd("paket", p.paket.map((x, y) => y === ix ? { ...x, isi: s.value } : x));
+          const d = el("button", "del", "Hapus paket"); d.type = "button"; d.onclick = () => { upd("paket", p.paket.filter((x, y) => y !== ix)); drawPk(); };
+          row.append(a, h, s, d); pk.appendChild(row);
+        });
+        const ad = el("button", "", "+ Tambah paket"); ad.type = "button"; ad.onclick = () => { upd("paket", p.paket.concat([{ nama: "Paket " + (p.paket.length + 1), harga: "", isi: "" }])); drawPk(); };
+        pk.appendChild(ad);
+      };
+      drawPk();
       msg.oninput = () => upd("pesan", msg.value);
       const act = el("div", "tw-act");
       const bc = el("button", "btn", "Salin pesan"); bc.type = "button"; bc.onclick = () => copy(fill(p.pesan, ""));
@@ -63,11 +82,11 @@
       const bd = el("button", "del", "Hapus promo"); bd.type = "button"; bd.onclick = () => { if (confirm("Hapus promo \"" + (p.judul || "tanpa judul") + "\"?")) { list = list.filter(x => x.id !== p.id); push(); render(); } };
       act.append(bc, ba, bw, bd);
       const note = el("small", "pm-note", "{nama} otomatis diganti nama member saat dikirim ke member. Kalau disalin umum, bagian nama dihilangkan.");
-      li.append(head, sub, f("Judul promo", inJ), f("Detail promo", inI), f("Berlaku sampai (boleh dikosongkan)", inS), f("Teks pesan WhatsApp (boleh diubah bebas)", msg), note, act);
+      li.append(head, sub, f("Judul promo", inJ), f("Detail promo", inI), f("Daftar paket (kalau promonya berupa paket)", pk), f("Berlaku mulai (boleh dikosongkan)", inM), f("Berlaku sampai (boleh dikosongkan)", inS), f("Teks pesan WhatsApp (boleh diubah bebas)", msg), note, act);
       ul.appendChild(li);
     });
   }
-  $("pm-add").onclick = () => { const p = { id: uid(), judul: "", isi: "", sampai: "", aktif: true, pesan: "", t: Date.now() }; p.pesan = gen(p); list.unshift(p); push(); render(); const f = $("pm-list").querySelector("input"); if (f) f.focus(); };
+  $("pm-add").onclick = () => { const p = { id: uid(), judul: "", isi: "", paket: [], mulai: "", sampai: "", aktif: true, pesan: "", t: Date.now() }; p.pesan = gen(p); list.unshift(p); push(); render(); const f = $("pm-list").querySelector("input"); if (f) f.focus(); };
   list.sort((a, b) => (b.t || 0) - (a.t || 0)); render();
 
   // ----- kirim ke member (daftar member dibaca dari PROMO-MEMBER lewat Beranda > Ringkasan > Member; hanya membaca) -----
