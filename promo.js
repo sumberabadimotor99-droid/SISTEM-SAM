@@ -96,14 +96,20 @@
   const setSent = (id, o) => localStorage.setItem(SK(id), JSON.stringify(o));
   const hpTxt = n => String(n).startsWith("62") ? "0" + String(n).slice(2) : String(n);
   let selId = "", q = "";
-  const members = () => (window.HubMembers && window.HubMembers.list) || null;
+  // Daftar member: dari login Member di Beranda (terbaru), atau salinan terakhir yang disimpan di perangkat dan dibagi ke karyawan lewat proyek hub (nama + nomor saja).
+  const MK = "sam_members_cache";
+  const readCache = () => { try { const c = JSON.parse(localStorage.getItem(MK) || "null"); return c && Array.isArray(c.list) ? c : null; } catch { return null; } };
+  const live = () => (window.HubMembers && window.HubMembers.list) || null;
+  const members = () => live() || (readCache() || {}).list || null;
+  const fromCache = () => !live() && !!readCache();
+  const pushMembers = () => { const l = live(); if (!l) return; const c = { t: Date.now(), list: l }; try { localStorage.setItem(MK, JSON.stringify(c)); } catch {} if (useSync()) window.HubSync.setDoc("meta/members", { json: JSON.stringify(l), t: c.t }); };
   function renderSend() {
     const body = $("pm-sendbody"); if (!body) return;
     if (body.contains(document.activeElement) && document.activeElement.tagName === "INPUT") { renderList(); return; }
     body.textContent = "";
     const ms = members();
     if (!ms) {
-      body.append(el("p", "tw-hint", "Daftar member belum tersambung. Di Beranda, bagian Ringkasan, tekan Hubungkan di kartu Member dan masuk dengan email dan PIN seperti di Promo Member. Sekali saja per perangkat."));
+      body.append(el("p", "tw-hint", "Daftar member belum ada di perangkat ini. Pemilik cukup sekali: di Beranda, bagian Ringkasan, tekan Hubungkan di kartu Member dan masuk dengan email dan PIN seperti di Promo Member. Setelah itu daftarnya tersimpan dan ikut tampil di perangkat karyawan, tinggal klik Kirim WA."));
       const b = el("button", "btn", "Buka Beranda"); b.type = "button"; b.onclick = () => { const h = document.querySelector('#nav button[data-id="home"]'); if (h) h.click(); }; body.appendChild(b); return;
     }
     const act = list.filter(p => p.aktif);
@@ -121,7 +127,9 @@
     const prog = el("div", "pm-prog"); prog.id = "pm-prog";
     const ul = el("ul", "pm-mem"); ul.id = "pm-mem";
     const rs = el("button", "", "Kosongkan tanda terkirim untuk promo ini"); rs.type = "button"; rs.onclick = () => { if (confirm("Hapus semua tanda terkirim untuk promo ini? (hanya di perangkat ini)")) { setSent(selId, {}); renderList(); } };
-    body.append(l1, l2, qi, prog, ul, rs); renderList();
+    body.append(l1, l2, qi, prog, ul, rs);
+    if (fromCache()) { const c = readCache(); body.append(el("p", "tw-hint", "Daftar member dari data terakhir (" + new Date(c.t).toLocaleDateString("id-ID", { day: "numeric", month: "long" }) + "). Member yang baru daftar muncul setelah pemilik menghubungkan kartu Member di Beranda.")); }
+    renderList();
   }
   function renderList() {
     const ul = $("pm-mem"), prog = $("pm-prog"), ms = members(), p = list.find(x => x.id === selId); if (!ul || !ms || !p) return;
@@ -141,17 +149,24 @@
     });
     if (show.length > 100) ul.appendChild(el("li", "tw-empty", "Menampilkan 100 pertama dari " + show.length + ". Pakai pencarian untuk mempersempit."));
   }
-  document.addEventListener("hubmembers", renderSend);
+  document.addEventListener("hubmembers", () => { pushMembers(); renderSend(); });
   document.addEventListener("panelopen", e => { if (e.detail === "promo") renderSend(); });
   renderSend();
 
   function startSync() {
-    if (synced) return; synced = true;
+    if (synced) return; synced = true; startMembersSync();
     unsubs.push(window.HubSync.watchDoc("meta/promo", (d, pend) => {
       if (pend) return;
       if (!d || typeof d.json !== "string") { if (list.length) window.HubSync.setDoc("meta/promo", { json: JSON.stringify(list) }); return; }
       if (root.contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return; // jangan ganggu yang sedang mengetik
       try { const r = JSON.parse(d.json); if (Array.isArray(r) && JSON.stringify(r) !== JSON.stringify(list)) { list = r; saveLocal(); render(); } } catch {}
+    }));
+  }
+  function startMembersSync() {
+    unsubs.push(window.HubSync.watchDoc("meta/members", d => {
+      if (!d || typeof d.json !== "string") { pushMembers(); return; }
+      const c = readCache(); if (c && c.t >= (d.t || 0)) { if (live()) pushMembers(); return; }
+      try { const l = JSON.parse(d.json); if (Array.isArray(l)) { localStorage.setItem(MK, JSON.stringify({ t: d.t || Date.now(), list: l })); renderSend(); } } catch {}
     }));
   }
   function stopSync() { if (!synced) return; unsubs.forEach(f => f()); unsubs = []; synced = false; }

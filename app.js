@@ -16,7 +16,7 @@ $("f").onsubmit=async e=>{e.preventDefault();
   const h=await sha($("u").value.trim().toLowerCase()+":"+$("p").value);
   if($("u").value.trim().toLowerCase()===H.username&&h===H.hash){sessionStorage.setItem(KEY,"1");$("p").value="";$("e").textContent="";show(true)}
   else $("e").textContent="Username atau password salah"};
-$("out2").onclick=$("out").onclick=()=>{sessionStorage.removeItem(KEY);$("fr").innerHTML="";$("nav").innerHTML="";show(false)};
+$("out2").onclick=$("out").onclick=()=>{sessionStorage.removeItem(KEY);localStorage.removeItem("sam_members_cache");$("fr").innerHTML="";$("nav").innerHTML="";show(false)};
 function build(){
   let g="";H.modules.forEach(m=>{if(m.sembunyi)return;if(m.grup&&m.grup!==g){g=m.grup;const l=document.createElement("div");l.className="grp";l.textContent=g;$("nav").appendChild(l)}
     const b=document.createElement("button");b.dataset.id=m.id;b.innerHTML=`${ic(m.id,m.ikon)}<span class="nm">${m.nama}</span>${m.tab?EXT:""}`;b.onclick=()=>open(m.id);$("nav").appendChild(b)});
